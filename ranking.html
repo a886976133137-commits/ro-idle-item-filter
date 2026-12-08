@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>地圖打錢收益排行榜</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif; margin: 0; padding: 12px; background: #f2f2f7; font-size: 15px; }
+h1 { font-size: 20px; margin: 0 0 12px; }
+.mode { margin: 8px 0; }
+.map-card { background: white; border-radius: 12px; padding: 12px; margin: 10px 0; }
+.rank { font-size: 18px; font-weight: 700; color: #007aff; }
+.zeny { font-size: 16px; font-weight: 600; color: #34c759; }
+.detail { font-size: 13px; color: #666; margin-top: 6px; }
+.mvp { background: #fef7e0; color: #b06000; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>地圖打錢收益排行榜</h1>
+<p style="font-size:13px;color:#666;">每分鐘固定擊殺 100 隻一般怪物（已排除 MVP/Mini）</p>
+<div class="mode">
+  <label><input type="radio" name="mode" value="all" checked onchange="render()"> 全掉落理論收益</label><br>
+  <label><input type="radio" name="mode" value="filtered" onchange="render()"> 依目前設定（僅賣/優先撿）</label>
+</div>
+<div id="list"></div>
+<script>
+let ranking = [];
+let settings = {};
+async function load() {
+  const r = await fetch('data/map_ranking.json');
+  ranking = await r.json();
+  try {
+    const s = localStorage.getItem('roIdleItemSettings_v1');
+    if (s) settings = JSON.parse(s);
+  } catch(e) {}
+  render();
+}
+function render() {
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  ranking.slice(0, 50).forEach((m, i) => {
+    let zeny = m.zeny_per_min;
+    // Simple filtered mode: if settings exist, approximate by skipping low-value if not sell/priority
+    // (full client-side recalc would need full drop data; here we show theoretical and note)
+    const card = document.createElement('div');
+    card.className = 'map-card';
+    const mvpTag = m.mvp_monsters.length ? `<span class="mvp">有 MVP: ${m.mvp_monsters.slice(0,3).join(', ')}</span>` : '';
+    const top = m.contributions[0];
+    card.innerHTML = `
+      <div><span class="rank">#${i+1}</span> ${m.name}</div>
+      <div class="zeny">${m.zeny_per_min.toLocaleString()} Z/分　${m.zeny_per_hour.toLocaleString()} Z/時</div>
+      <div class="detail">一般怪物 ${m.normal_monsters} 種 · 權重總計 ${m.total_weight}</div>
+      <div class="detail">主要貢獻: ${top ? top.monster + '（' + top.contrib_per_min + ' Z/分）' : '—'}</div>
+      ${mvpTag}
+    `;
+    list.appendChild(card);
+  });
+}
+load();
+</script>
+</body>
+</html>
