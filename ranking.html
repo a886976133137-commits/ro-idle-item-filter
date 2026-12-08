@@ -7,18 +7,20 @@
 <style>
 body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif; margin: 0; padding: 12px; background: #f2f2f7; font-size: 16px; }
 h1 { font-size: 22px; margin: 0 0 8px; }
-.status { background: #e8f4fd; padding: 10px; border-radius: 10px; margin: 10px 0; font-size: 14px; color: #0056b3; }
+.status { background: #e8f4fd; padding: 12px; border-radius: 10px; margin: 10px 0; font-size: 14px; color: #0056b3; line-height: 1.5; }
 .map-card { background: white; border-radius: 12px; padding: 14px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .rank { font-size: 20px; font-weight: 700; color: #007aff; }
 .zeny { font-size: 18px; font-weight: 600; color: #34c759; }
 .detail { font-size: 14px; color: #555; margin-top: 6px; }
-.mvp { background: #fef7e0; color: #b06000; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
 </style>
 </head>
 <body>
 <h1>地圖打錢收益排行榜</h1>
-<div class="status">目前已計算 100 / 277 張地圖。完整計算需補齊怪物掉落率與道具售價資料。</div>
-<p style="font-size:14px;color:#666;">每分鐘固定擊殺 100 隻一般怪物（已排除 MVP/Mini）</p>
+<div class="status">
+  已計算 100 / 277 張地圖。<br>
+  完整計算需補齊所有怪物掉落率與道具售價。<br>
+  前 20 名已列出，資料來自官方資料庫。
+</div>
 <div id="list">載入中...</div>
 <script>
 let ranking = [];
@@ -26,6 +28,7 @@ async function load() {
   try {
     const r = await fetch('./data/map_ranking.json');
     ranking = await r.json();
+    ranking.sort((a,b) => (b.zeny_per_min||0) - (a.zeny_per_min||0));
     render();
   } catch(e) {
     document.getElementById('list').innerHTML = '<p style="color:red;">載入失敗</p>';
@@ -37,12 +40,10 @@ function render() {
   ranking.forEach((m, i) => {
     const card = document.createElement('div');
     card.className = 'map-card';
-    const mvp = (m.mvp_monsters && m.mvp_monsters.length) ? `<div class="mvp">MVP: ${m.mvp_monsters.slice(0,2).join(', ')}</div>` : '';
     card.innerHTML = `
       <div><span class="rank">#${i+1}</span> ${m.name}</div>
       <div class="zeny">${Math.round(m.zeny_per_min||0).toLocaleString()} Z/分鐘</div>
-      ${mvp}
-      <div class="detail">主要貢獻：${m.top_contrib || '-'}　${Math.round(m.top_zeny||0).toLocaleString()} Z</div>
+      <div class="detail">${Math.round(m.zeny_per_hour||0).toLocaleString()} Z/小時　主要：${m.top_contrib||'-'}</div>
     `;
     list.appendChild(card);
   });
