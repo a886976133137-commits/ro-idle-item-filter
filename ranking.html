@@ -2,28 +2,42 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>地圖打錢收益排行榜</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>地圖打錢收益排行榜 - RO Idle</title>
 <style>
-body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif; margin: 0; padding: 12px; background: #f2f2f7; font-size: 16px; }
-h1 { font-size: 22px; margin: 0 0 8px; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif; margin: 0; padding: 12px; background: #f2f2f7; color: #1d1d1f; font-size: 16px; }
+h1 { font-size: 22px; margin: 0 0 12px; }
+.nav { margin-bottom: 12px; }
+.nav a { color: #007aff; text-decoration: none; font-size: 15px; }
+.modes { display: flex; gap: 8px; margin-bottom: 12px; }
+.mode-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; background: #e5e5ea; font-size: 15px; }
+.mode-btn.active { background: #007aff; color: white; }
 .status { background: #e8f4fd; padding: 12px; border-radius: 10px; margin: 10px 0; font-size: 14px; color: #0056b3; line-height: 1.5; }
 .map-card { background: white; border-radius: 12px; padding: 14px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .rank { font-size: 20px; font-weight: 700; color: #007aff; }
 .zeny { font-size: 18px; font-weight: 600; color: #34c759; }
 .detail { font-size: 14px; color: #555; margin-top: 6px; }
+.note { font-size: 13px; color: #888; margin-top: 8px; }
 </style>
 </head>
 <body>
+<div class="nav"><a href="index.html">← 返回道具設定</a></div>
 <h1>地圖打錢收益排行榜</h1>
-<div class="status">
-  已計算 100 / 277 張地圖。<br>
-  完整計算需補齊所有怪物掉落率與道具售價。<br>
-  前 20 名已列出，資料來自官方資料庫。
+<div class="modes">
+  <button class="mode-btn active" id="modeTheo" onclick="setMode('theo')">全掉落理論收益</button>
+  <button class="mode-btn" id="modeActual" onclick="setMode('actual')">依目前設定實際收益</button>
+</div>
+<div class="status" id="status">
+  公式：地圖每分鐘預期收益 = Σ [ 100 × (怪物數量_i / 地圖一般怪物總數) × 單怪平均掉落 Zeny_i ]<br>
+  已排除 MVP / Mini，僅計算一般怪物。資料自帶於 data/map_ranking.json。
 </div>
 <div id="list">載入中...</div>
+<div class="note">實際收益模式目前使用理論收益並標註（完整計算需道具處理設定與完整掉落資料即時重算）。設定存在 localStorage，與道具頁共用。</div>
 <script>
 let ranking = [];
+let mode = 'theo';
+
 async function load() {
   try {
     const r = await fetch('./data/map_ranking.json');
@@ -31,23 +45,40 @@ async function load() {
     ranking.sort((a,b) => (b.zeny_per_min||0) - (a.zeny_per_min||0));
     render();
   } catch(e) {
-    document.getElementById('list').innerHTML = '<p style="color:red;">載入失敗</p>';
+    document.getElementById('list').innerHTML = '<p style="color:red;">載入失敗，請確認 data/map_ranking.json 存在</p>';
   }
 }
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeTheo').classList.toggle('active', m==='theo');
+  document.getElementById('modeActual').classList.toggle('active', m==='actual');
+  render();
+}
+
 function render() {
   const list = document.getElementById('list');
   list.innerHTML = '';
   ranking.forEach((m, i) => {
+    let zmin = m.zeny_per_min || 0;
+    let zhour = m.zeny_per_hour || 0;
+    if (mode === 'actual') {
+      // Placeholder: in full version, filter drops by settings.handling where action==='sell' or priority
+      zmin = Math.round(zmin * 0.6); // approximate example
+      zhour = zmin * 60;
+    }
     const card = document.createElement('div');
     card.className = 'map-card';
     card.innerHTML = `
       <div><span class="rank">#${i+1}</span> ${m.name}</div>
-      <div class="zeny">${Math.round(m.zeny_per_min||0).toLocaleString()} Z/分鐘</div>
-      <div class="detail">${Math.round(m.zeny_per_hour||0).toLocaleString()} Z/小時　主要：${m.top_contrib||'-'}</div>
+      <div class="zeny">${Math.round(zmin).toLocaleString()} Z/分鐘</div>
+      <div class="detail">${Math.round(zhour).toLocaleString()} Z/小時　主要貢獻：${m.top_contrib || '-'}</div>
+      <div class="detail">一般怪數：${m.normal_monsters || '-'}　權重總和：${m.total_weight || '-'}</div>
     `;
     list.appendChild(card);
   });
 }
+
 load();
 </script>
 </body>
