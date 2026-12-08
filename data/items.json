@@ -1177,14 +1177,20 @@
     "name": "巴風特娃娃",
     "type": "material",
     "category": "material",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "751",
     "name": "俄塞里斯娃娃",
     "type": "material",
     "category": "material",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "752",
@@ -1687,7 +1693,10 @@
     "name": "獸人英雄之證",
     "type": "material",
     "category": "material",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "969",
@@ -3380,7 +3389,10 @@
     "name": "皮里恩卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4122",
@@ -3436,7 +3448,10 @@
     "name": "小巴風特卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4131",
@@ -3527,14 +3542,20 @@
     "name": "獸人英雄卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4144",
     "name": "俄塞里斯卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4145",
@@ -3548,14 +3569,20 @@
     "name": "蟻后卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4147",
     "name": "巴風特卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4148",
@@ -3695,7 +3722,10 @@
     "name": "黑暗之王卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4169",
@@ -3898,7 +3928,10 @@
     "name": "狂暴蟻后卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4199",
@@ -7671,7 +7704,10 @@
     "name": "小巴風特寵物蛋",
     "type": "material",
     "category": "material",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "9025",
@@ -13095,7 +13131,10 @@
     "name": "獸人英雄的頭具 [0]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "5096",
