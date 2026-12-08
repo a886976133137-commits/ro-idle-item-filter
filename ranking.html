@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>地圖打錢收益排行榜</title>
 <style>
-body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif; margin: 0; padding: 12px; background: #f2f2f7; font-size: 15px; }
-h1 { font-size: 20px; margin: 0 0 12px; }
-.mode { margin: 8px 0; }
-.map-card { background: white; border-radius: 12px; padding: 12px; margin: 10px 0; }
-.rank { font-size: 18px; font-weight: 700; color: #007aff; }
-.zeny { font-size: 16px; font-weight: 600; color: #34c759; }
-.detail { font-size: 13px; color: #666; margin-top: 6px; }
-.mvp { background: #fef7e0; color: #b06000; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif; margin: 0; padding: 12px; background: #f2f2f7; font-size: 16px; }
+h1 { font-size: 22px; margin: 0 0 12px; }
+.mode { margin: 10px 0; padding: 10px; background: white; border-radius: 10px; }
+.map-card { background: white; border-radius: 12px; padding: 14px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.rank { font-size: 20px; font-weight: 700; color: #007aff; }
+.zeny { font-size: 18px; font-weight: 600; color: #34c759; }
+.detail { font-size: 14px; color: #555; margin-top: 8px; line-height: 1.4; }
+.mvp { background: #fef7e0; color: #b06000; padding: 2px 8px; border-radius: 6px; font-size: 13px; display: inline-block; margin-top: 6px; }
 </style>
 </head>
 <body>
 <h1>地圖打錢收益排行榜</h1>
-<p style="font-size:13px;color:#666;">每分鐘固定擊殺 100 隻一般怪物（已排除 MVP/Mini）</p>
+<p style="font-size:14px;color:#666;">每分鐘固定擊殺 100 隻一般怪物（已排除 MVP/Mini）</p>
 <div class="mode">
-  <label><input type="radio" name="mode" value="all" checked onchange="render()"> 全掉落理論收益</label><br>
-  <label><input type="radio" name="mode" value="filtered" onchange="render()"> 依目前設定（僅賣/優先撿）</label>
+  <label style="display:block;margin:6px 0;"><input type="radio" name="mode" value="all" checked onchange="render()"> 全掉落理論收益</label>
+  <label style="display:block;margin:6px 0;"><input type="radio" name="mode" value="filtered" onchange="render()"> 依目前設定（僅賣/優先撿）</label>
 </div>
 <div id="list">載入中...</div>
 <script>
@@ -45,13 +45,12 @@ function render() {
   ranking.forEach((m, i) => {
     const card = document.createElement('div');
     card.className = 'map-card';
-    const mvpTag = (m.mvp_monsters && m.mvp_monsters.length) ? `<span class="mvp">有 MVP: ${m.mvp_monsters.slice(0,3).join(', ')}</span>` : '';
+    const mvpTag = (m.mvp_monsters && m.mvp_monsters.length) ? `<div class="mvp">有 MVP: ${m.mvp_monsters.slice(0,3).join(', ')}</div>` : '';
     card.innerHTML = `
       <div><span class="rank">#${i+1}</span> ${m.name}</div>
-      <div class="zeny">${(m.zeny_per_min||0).toLocaleString()} Z/分　${(m.zeny_per_hour||0).toLocaleString()} Z/時</div>
-      <div class="detail">一般怪物 ${m.normal_monsters||0} 種 · 權重總計 ${m.total_weight||0}</div>
-      <div class="detail">主要貢獻: ${m.top_contrib || '—'}（${m.top_zeny || 0} Z/分）</div>
+      <div class="zeny">${(m.zeny_per_min||0).toLocaleString()} Z/分鐘　${(m.zeny_per_hour||0).toLocaleString()} Z/小時</div>
       ${mvpTag}
+      <div class="detail">一般怪物 ${m.normal_monsters||0} 種　權重 ${m.total_weight||0}<br>主要貢獻：${m.top_contrib||'-'}（${(m.top_zeny||0).toLocaleString()} Z）</div>
     `;
     list.appendChild(card);
   });
