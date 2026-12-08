@@ -159,11 +159,7 @@ const regions = [
   {name:"無名島", maps:["無名島修道院 1樓","無名島修道院 地下1樓","無名島修道院 地下2樓","無名島"]}
 ];
 
-// 簡單掉落對應（例子，之後可擴充）
-const mapDrops = {
-  "無名島修道院 1樓": ["亡者牙齒","動物外皮","布里刊","魔物飼料","骷髏頭","死人遺骨","粘稠液體","破舊的白衣","搖晃的骷髏"],
-  "無名島修道院 地下1樓": ["聖水","亡者牙齒","骷髏頭","死人遺骨","粘稠液體","搖晃的骷髏","斷裂的農器具","聖杖 英靈","亡者遺物"]
-};
+let mapDrops = {};
 
 function loadSettings() {
   try {
@@ -182,22 +178,14 @@ async function loadItems() {
     const res = await fetch('data/items.json');
     if (res.ok) items = await res.json();
   } catch(e) {
-    items = [
-      {id:"diamond", name:"1克拉鑽石", type:"material", category:"material", sell:5000, tags:["MVP"]},
-      {id:"red_potion", name:"紅色藥水", type:"consumable", category:"hp", sell:10}
-    ];
+    console.warn('items load failed', e);
   }
-  // 補上一些常見掉落物，確保有資料
-  const extras = [
-    {id:"dead_tooth", name:"亡者牙齒", type:"material", category:"material", sell:1},
-    {id:"animal_skin", name:"動物外皮", type:"material", category:"material", sell:5},
-    {id:"sticky_mucus", name:"粘稠液體", type:"material", category:"material", sell:2},
-    {id:"skull", name:"骷髏頭", type:"material", category:"material", sell:3},
-    {id:"dead_bone", name:"死人遺骨", type:"material", category:"material", sell:4}
-  ];
-  extras.forEach(e => {
-    if (!items.find(i => i.id === e.id || i.name === e.name)) items.push(e);
-  });
+  try {
+    const res2 = await fetch('data/map-drops.json');
+    if (res2.ok) mapDrops = await res2.json();
+  } catch(e) {
+    console.warn('map-drops load failed', e);
+  }
 }
 
 function initMaps() {
