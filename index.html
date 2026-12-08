@@ -8,90 +8,54 @@
 * { box-sizing: border-box; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
-  margin: 0;
-  padding: 12px;
-  background: #f5f5f7;
-  font-size: 16px;
-  line-height: 1.5;
-  color: #1d1d1f;
+  margin: 0; padding: 12px; background: #f5f5f7;
+  font-size: 16px; line-height: 1.5; color: #1d1d1f;
 }
-h1 { font-size: 22px; margin: 8px 0 4px; color: #1d1d1f; }
+h1 { font-size: 22px; margin: 8px 0 4px; }
 h2 { font-size: 18px; margin: 16px 0 8px; }
 p { font-size: 15px; color: #555; margin: 0 0 12px; }
 .map-list {
-  max-height: 280px;
-  overflow-y: auto;
-  border: 1px solid #ddd;
-  padding: 10px;
-  background: white;
-  border-radius: 8px;
-  font-size: 16px;
+  max-height: 420px; overflow-y: auto;
+  border: 1px solid #ddd; padding: 8px; background: white;
+  border-radius: 8px; font-size: 16px;
 }
-.map-item { margin: 8px 0; }
+.region {
+  margin: 10px 0 4px; font-weight: 600; color: #333;
+  padding: 6px 4px; background: #f2f2f7; border-radius: 6px;
+  cursor: pointer;
+}
+.region::before { content: "▼ "; font-size: 12px; }
+.map-item { margin: 6px 0 6px 12px; }
 .map-item label { display: flex; align-items: center; gap: 8px; }
-.map-item input { width: 20px; height: 20px; }
+.map-item input { width: 18px; height: 18px; }
 .filters { margin: 16px 0; }
 button {
-  padding: 10px 16px;
-  margin: 4px;
-  background: #007aff;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 15px;
-  min-height: 40px;
+  padding: 10px 16px; margin: 4px; background: #007aff; color: white;
+  border: none; border-radius: 8px; cursor: pointer; font-size: 15px; min-height: 40px;
 }
 button:hover { background: #0056b3; }
 table {
-  width: 100%;
-  border-collapse: collapse;
-  background: white;
-  margin-top: 16px;
-  font-size: 15px;
-  border-radius: 8px;
-  overflow: hidden;
+  width: 100%; border-collapse: collapse; background: white;
+  margin-top: 16px; font-size: 15px; border-radius: 8px; overflow: hidden;
 }
-th, td {
-  border: 1px solid #e5e5ea;
-  padding: 12px 8px;
-  text-align: left;
-  word-break: break-word;
-}
+th, td { border: 1px solid #e5e5ea; padding: 12px 8px; text-align: left; word-break: break-word; }
 th { background: #f2f2f7; font-weight: 600; }
 .category {
-  display: inline-block;
-  margin: 4px;
-  padding: 8px 14px;
-  border: 1px solid #ccc;
-  border-radius: 20px;
-  cursor: pointer;
-  font-size: 15px;
-  background: white;
+  display: inline-block; margin: 4px; padding: 8px 14px;
+  border: 1px solid #ccc; border-radius: 20px; cursor: pointer; font-size: 15px; background: white;
 }
 .category.active { background: #007aff; color: white; border-color: #007aff; }
 .handling { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; align-items: center; }
-#search {
-  margin: 10px 0;
-  padding: 12px;
-  width: 100%;
-  font-size: 16px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-}
+#search { margin: 10px 0; padding: 12px; width: 100%; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
 @media (max-width: 600px) {
   body { font-size: 17px; padding: 10px; }
-  h1 { font-size: 20px; }
-  h2 { font-size: 17px; }
-  table { font-size: 14px; }
-  th, td { padding: 10px 6px; }
-  button { font-size: 14px; padding: 10px 12px; }
+  .map-list { max-height: 50vh; }
 }
 </style>
 </head>
 <body>
 <h1>RO Idle 地圖掉落物品篩選</h1>
-<p>勾選地圖後自動載入該地圖怪物掉落物品。支援匯入/匯出設定。</p>
+<p>勾選地圖後自動載入該地圖怪物掉落物品。地圖順序依遊戲內列表排列。</p>
 
 <div>
 <h2>選擇地圖</h2>
@@ -140,19 +104,56 @@ let mapsData = [];
 let currentItems = [];
 let handlingMap = {};
 
+const regions = [
+  {name: "普隆德拉", maps: ["普隆德拉原野 00","普隆德拉原野 01","普隆德拉原野 02","普隆德拉原野 03","普隆德拉原野 04","普隆德拉原野 05","普隆德拉原野 06","普隆德拉原野 07","普隆德拉原野 08","普隆德拉原野 09","普隆德拉原野 10","普隆德拉原野 11","普隆德拉迷宮森林 1樓","普隆德拉迷宮森林 2樓","普隆德拉迷宮森林 3樓","普隆德拉地下水道 1樓","普隆德拉地下水道 2樓","普隆德拉地下水道 3樓","普隆德拉地下水道 4樓"]},
+  {name: "依斯魯得島", maps: ["衛星都市 依斯魯得島（城鎮）","依斯魯得島 海盜地洞密穴 1樓","依斯魯得島 海盜地洞密穴 2樓","依斯魯得島 海盜地洞密穴 3樓","依斯魯得島 海盜地洞密穴 4樓","依斯魯得島 海盜地洞密穴 5樓"]},
+  {name: "吉芬", maps: ["魔法之都 吉芬（城鎮）","吉芬地下密穴 1樓","吉芬地下密穴 2樓","吉芬地下密穴 3樓","吉芬原野 00","吉芬原野 01","吉芬原野 02","吉芬原野 03","吉芬原野 04","冷艷舞姬村","吉芬原野 06","吉芬原野 07","吉芬原野 08","吉芬原野 09","吉芬原野 11","克特森林","怖立特離亞","西邊 獸人村","吉芬獸人地下洞穴 1樓","吉芬獸人地下洞穴 2樓","獸人村"]},
+  {name: "斐揚", maps: ["斐揚 弓箭手村（城鎮）","山岳之都 斐揚（城鎮）","斐揚洞穴 1樓","斐揚洞穴 2樓","斐揚洞穴 3樓","斐揚洞穴 4樓(廢村)","斐揚洞穴 5樓(廢村)","斐揚森林 01","斐揚森林 02","斐揚森林 03","斐揚森林 05","斐揚森林 06","斐揚森林 07","斐揚森林 08","斐揚森林 09","斐揚森林 10","斐揚森林 11"]},
+  {name: "夢羅克", maps: ["夢羅克 金字塔營地（城鎮）","沙漠之都 夢羅克（城鎮）","夢羅克螞蟻地獄密穴 1樓","夢羅克螞蟻地獄密穴 2樓","夢羅克人面獅身像 地下1樓","夢羅克人面獅身像 地下 2樓","夢羅克人面獅身像 地下 3樓","夢羅克人面獅身像 地下 4樓","夢羅克人面獅身像 地下 5樓","蘇克拉特沙漠 01","蘇克拉特沙漠 02","蘇克拉特沙漠 03","蘇克拉特沙漠 07","蘇克拉特沙漠 11","蘇克拉特沙漠 12","蘇克拉特沙漠 13","蘇克拉特沙漠 16","蘇克拉特沙漠 17","蘇克拉特沙漠 18","夢羅克金字塔 1樓","夢羅克金字塔 2樓","夢羅克金字塔 3樓","夢羅克金字塔 4樓","夢羅克金字塔 地下1樓","夢羅克金字塔 地下 2樓","蘇克拉特沙漠 04"]},
+  {name: "艾爾貝塔", maps: ["港都 艾爾貝塔（城鎮）","艾爾貝塔沉船 1樓","艾爾貝塔沉船 2樓","烏龜島","烏龜島 密穴","良龜村","舊良宮","地下 沼澤地帶"]},
+  {name: "艾爾帕蘭", maps: ["運河之都 艾爾帕蘭（城鎮）","艾爾帕蘭鐘塔 地下1樓","艾爾帕蘭鐘塔 地下 2樓","艾爾帕蘭鐘塔 地下 3樓","艾爾帕蘭鐘塔 地下 4樓","艾爾帕蘭鐘塔 地上1樓","艾爾帕蘭鐘塔 地上2樓","艾爾帕蘭鐘塔 地上3樓","艾爾帕蘭鐘塔 地上4樓"]},
+  {name: "妙勒尼山脈", maps: ["妙勒尼廢礦 1樓","妙勒尼廢礦 2樓","妙勒尼廢礦 3樓","妙勒妙勒尼山脈北區 01","妙勒妙勒尼山脈北區 02","妙勒妙勒尼山脈北區 03","妙勒妙勒尼山脈北區 04","妙勒妙勒尼山脈北區 05","妙勒妙勒尼山脈南區 06","妙勒妙勒尼山脈南區 07","妙勒妙勒尼山脈南區 08","妙勒妙勒尼山脈 南邊山麓","妙勒妙勒尼山脈南區 10","妙勒妙勒尼山脈南區 11","妙勒妙勒尼山脈 北邊山麓"]},
+  {name: "克雷斯特漢姆古城", maps: ["克雷斯特漢姆古城 1樓","克雷斯特漢姆古城 2樓","克雷斯特漢姆古城 修道院","克雷斯特漢姆古城 地下公墓","克雷斯特漢姆古城 地下洞穴 1樓","克雷斯特漢姆古城 地下洞穴 2樓","克雷斯特漢姆古城 室內","克雷斯特漢姆古城 騎士團 1樓","克雷斯特漢姆古城 騎士團 2樓","克雷斯特漢姆古城 地下監獄 1樓","克雷斯特漢姆古城 地下監獄 2樓","克雷斯特漢姆古城 地下水道 1樓","克雷斯特漢姆古城 地下水道 2樓","克雷斯特漢姆古城 地下水道 3樓","克雷斯特漢姆古城 地下水道 4樓","克雷斯特漢姆古城 樓梯密穴","克雷斯特漢姆古城"]},
+  {name: "克魔島", maps: ["海邊之都 克魔島（城鎮）","克魔島西邊洞穴加露","克魔島北邊洞穴盧安達","克魔島東邊洞穴馬吾","克魔島巴不其卡森林","克魔島克克魔海邊 02","克魔島基乃依沼澤地","克魔島克克魔海邊 04","克魔島巴不其卡森林邊界","要塞都市 山特樂曼西區","發樂斯 燈塔島","要塞都市 山特樂曼東區","要塞都市 山特樂曼南區"]},
+  {name: "朱諾", maps: ["秀發茲發德共和國首都朱諾（城鎮）","機械娃娃工廠 1樓","機械娃娃工廠 2樓","朱諾 諾可羅德 1樓","朱諾 諾可羅德 2樓","秀發茲發德國界檢查站","啟 海伊洛別墅","爾邁斯 瀑雷德 03","爾邁斯 瀑雷德 04","爾邁斯 瀑雷德 05","爾邁斯 瀑雷德 06","爾邁斯峽谷(深淵峽谷)","朱諾 啟 海伊洛學院","朱諾 原野","朱諾原野"]},
+  {name: "汶巴拉", maps: ["雨檀族村落 汶巴拉（城鎮）","汶巴拉樹木裡的木工所","汶巴拉樹木裡的異界通路","汶巴拉嚕嚕卡森林","汶巴拉滬家森林","汶巴拉卡拉拉森林","汶巴拉滬家叢林","禾貝勒開米勒之泉(天地樹葉樹幹)"]},
+  {name: "尼芙菲姆", maps: ["亡者國都 尼芙菲姆（城鎮）","尼芙菲姆 偏遠村落斯凱領頓","尼芙菲姆 鬼峽谷"]},
+  {name: "天津町", maps: ["天水之國 天津町（城鎮）","天津町 榻榻米迷宮","天津町 地下森林戰場","天津町 地下神舍","天津町原野"]},
+  {name: "崑崙", maps: ["神仙之島崑崙（城鎮）","崑崙西王母神殿","崑崙神仙的圍棋臺","崑崙武陵道院","崑崙原野"]},
+  {name: "薑餅城", maps: ["白雪村落 薑餅城（城鎮）","薑餅城玩具工廠倉庫","薑餅城玩具分類場","薑餅城原野"]},
+  {name: "龍之城", maps: ["古都龍之城（城鎮）","龍之城王陵","龍之城王陵內部","龍之城審良宮","龍之城原野"]},
+  {name: "艾音布羅克", maps: ["採礦村艾音貝赫（城鎮）","鋼鐵之都 艾音布羅克（城鎮）","艾音貝赫礦山 1樓","艾音貝赫礦山 2樓","艾音布羅克原野 01","艾音布羅克 原野","艾音布羅克原野 03","艾音布羅克原野 04","艾音布羅克原野 05","艾音布羅克原野 06","艾音布羅克原野 07","艾音布羅克原野 08","艾音布羅克原野 09","艾音布羅克原野 10"]},
+  {name: "哀哟泰雅", maps: ["哀哟泰雅（城鎮）","哀哟泰雅 古神殿迷宮","哀哟泰雅 古神殿內部","哀哟泰雅原野 01","哀哟泰雅原野 02"]},
+  {name: "里希塔樂鎮", maps: ["企業之都里希塔樂鎮（城鎮）","活體實驗研究所 地下1樓","活體實驗研究所 地下 2樓","活體實驗研究所 地下 3樓","里希塔樂鎮原野 01","里希塔樂鎮原野(死神峽谷)","里希塔樂鎮原野 03"]},
+  {name: "優配擂斯", maps: ["優配擂斯中心部","優配擂斯廢墟外部","優配擂斯廢墟內部"]},
+  {name: "毀葛", maps: ["田園都市 毀葛（城鎮）","毀葛深淵湖水 地下洞穴 1樓","毀葛深淵湖水 地下洞穴 2樓","毀葛深淵湖水 地下洞穴 3樓","毀葛原野 02","狩獵區","毀葛原野 04","毀葛深淵湖水","毀葛原野 06","毀葛 原野","毀葛奧丁神殿西區","毀葛奧丁神殿南區","毀葛奧丁神殿北區"]},
+  {name: "拉赫", maps: ["阿盧納貝茲 教國首都 拉赫（城鎮）","拉赫冰穴 1樓","拉赫冰穴 2樓","拉赫冰穴 3樓","拉赫 阿巫敦拉草原 01","拉赫歐茲峽谷 02","拉赫 伊達平原 03","拉赫 阿巫敦拉草原 04","拉赫 阿巫敦拉草原 05","浦勒吐盧納","拉赫歐茲峽谷 07","拉赫 伊達平原 08","拉赫阿巫敦拉草原","拉赫歐茲峽谷 10","拉赫伊達平原","拉赫 伊達平原 12","拉赫眼淚之海岸","拉赫神殿聖域一樓北區","拉赫神殿聖域一樓西區","拉赫神殿聖域一樓東區","拉赫神殿聖域一樓南區","拉赫神殿聖域二樓中區"]},
+  {name: "菲音斯", maps: ["菲音斯 托爾火山洞穴 1樓","菲音斯 托爾火山洞穴 2樓","菲音斯 托爾火山洞穴 3樓"]},
+  {name: "無名島", maps: ["無名島修道院 1樓","無名島修道院 地下1樓","無名島修道院 地下2樓","無名島"]},
+  {name: "莫斯科維亞", maps: ["莫斯科森林","莫斯科森林深處","莫斯科森林最深處","莫斯科原野"]},
+  {name: "魔怒克", maps: ["魔怒克原野 01","魔怒克原野 02","魔怒克原野 03"]}
+];
+
 const sampleData = [
-  {"id":"abbey01","name":"無名島修道院 1樓","type":"地下城 · 戰鬥區域 · 可瞬移","monsters":[{"name":"惡耗女妖","weight":93},{"name":"地獄貴賓狗","weight":25},{"name":"屠殺腐屍","weight":30},{"name":"襲襠腐屍","weight":33},{"name":"火焰骷髏頭","weight":21},{"name":"綠腐屍","weight":56}],"drops":[{"item":"亡者牙齒","source":"綠腐屍 60%、火焰骷髏頭 60%"},{"item":"動物外皮","source":"地獄貴賓狗 55%"},{"item":"布里刊","source":"惡耗女妖 53.35%"},{"item":"魔物飼料","source":"地獄貴賓狗 50%"},{"item":"骷髏頭","source":"火焰骷髏頭 50%"},{"item":"死人遺骨","source":"襲襠腐屍 45%、地獄貴賓狗 45%"},{"item":"粘稠液體","source":"屠殺腐屍 30%"},{"item":"破舊的白衣","source":"惡耗女妖 30%"},{"item":"搖晃的骷髏","source":"屠殺腐屍 30%、襲襠腐屍 30%"}]},
-  {"id":"abbey02","name":"無名島修道院 地下1樓","type":"地下城 · 戰鬥區域 · 可瞬移","monsters":[{"name":"屠殺腐屍","weight":210},{"name":"襲襠腐屍","weight":70},{"name":"火焰骷髏頭","weight":21},{"name":"行妖術者","weight":7},{"name":"堕落大神官 悉潘","weight":1}],"drops":[{"item":"聖水","source":"堕落大神官 悉潘（限時重生・MVP） 100%"},{"item":"亡者牙齒","source":"火焰骷髏頭 60%"},{"item":"骷髏頭","source":"火焰骷髏頭 50%"},{"item":"死人遺骨","source":"襲襠腐屍 45%、行妖術者（Boss） 45%"},{"item":"粘稠液體","source":"屠殺腐屍 30%"},{"item":"搖晃的骷髏","source":"屠殺腐屍 30%、襲襠腐屍 30%、行妖術者（Boss） 30%"},{"item":"斷裂的農器具","source":"屠殺腐屍 30%"},{"item":"聖杖 英靈","source":"堕落大神官 悉潘（限時重生・MVP） 20%"},{"item":"亡者遺物","source":"屠殺腐屍 15%、襲襠腐屍 15%"}]}
+  {id: "abbey01", name: "無名島修道院 1樓", drops: [{"item":"亡者牙齒","source":"綠腐屍 60%、火焰骷髏頭 60%"},{"item":"動物外皮","source":"地獄貴賓狗 55%"},{"item":"布里刊","source":"惡耗女妖 53.35%"},{"item":"魔物飼料","source":"地獄貴賓狗 50%"},{"item":"骷髏頭","source":"火焰骷髏頭 50%"},{"item":"死人遺骨","source":"襲襠腐屍 45%、地獄貴賓狗 45%"},{"item":"粘稠液體","source":"屠殺腐屍 30%"},{"item":"破舊的白衣","source":"惡耗女妖 30%"},{"item":"搖晃的骷髏","source":"屠殺腐屍 30%、襲襠腐屍 30%"}]},
+  {id: "abbey02", name: "無名島修道院 地下1樓", drops: [{"item":"聖水","source":"堕落大神官 悉潘（限時重生・MVP） 100%"},{"item":"亡者牙齒","source":"火焰骷髏頭 60%"},{"item":"骷髏頭","source":"火焰骷髏頭 50%"},{"item":"死人遺骨","source":"襲襠腐屍 45%、行妖術者（Boss） 45%"},{"item":"粘稠液體","source":"屠殺腐屍 30%"},{"item":"搖晃的骷髏","source":"屠殺腐屍 30%、襲襠腐屍 30%、行妖術者（Boss） 30%"},{"item":"斷裂的農器具","source":"屠殺腐屍 30%"},{"item":"聖杖 英靈","source":"堕落大神官 悉潘（限時重生・MVP） 20%"},{"item":"亡者遺物","source":"屠殺腐屍 15%、襲襠腐屍 15%"}]}
 ];
 
 function init() {
   mapsData = sampleData;
   const list = document.getElementById('mapList');
-  mapsData.forEach(m => {
-    const div = document.createElement('div');
-    div.className = 'map-item';
-    div.innerHTML = `<label><input type="checkbox" value="${m.id}"> ${m.name} (${m.id})</label>`;
-    list.appendChild(div);
+  regions.forEach(region => {
+    const header = document.createElement('div');
+    header.className = 'region';
+    header.textContent = region.name + ' (' + region.maps.length + ')';
+    list.appendChild(header);
+    region.maps.forEach(mapName => {
+      const div = document.createElement('div');
+      div.className = 'map-item';
+      const id = mapName.replace(/\s+/g, '_').replace(/[()（）]/g, '');
+      div.innerHTML = `<label><input type="checkbox" value="${id}" data-name="${mapName}"> ${mapName}</label>`;
+      list.appendChild(div);
+    });
   });
   document.querySelectorAll('.category').forEach(el => {
     el.addEventListener('click', () => {
@@ -165,10 +166,13 @@ function init() {
 }
 
 function loadSelectedMaps() {
-  const selected = Array.from(document.querySelectorAll('#mapList input:checked')).map(cb => cb.value);
+  const selected = Array.from(document.querySelectorAll('#mapList input:checked')).map(cb => ({
+    id: cb.value,
+    name: cb.dataset.name
+  }));
   currentItems = [];
-  selected.forEach(id => {
-    const map = mapsData.find(m => m.id === id);
+  selected.forEach(sel => {
+    const map = mapsData.find(m => m.name === sel.name || m.id === sel.id);
     if (map && map.drops) {
       map.drops.forEach(d => {
         currentItems.push({
