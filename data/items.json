@@ -2899,7 +2899,10 @@
     "name": "瑪勒盜蟲卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4051",
@@ -3413,7 +3416,10 @@
     "name": "米杜沙卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4125",
@@ -3980,7 +3986,10 @@
     "name": "邪惡箱卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4206",
@@ -5170,14 +5179,20 @@
     "name": "俄希托斯卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4379",
     "name": "灰俄希托斯卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4380",
@@ -5233,7 +5248,10 @@
     "name": "狂暴邪惡箱卡片",
     "type": "card",
     "category": "card",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "4388",
@@ -7847,7 +7865,10 @@
     "name": "米杜沙寵物蛋",
     "type": "material",
     "category": "material",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "9051",
@@ -8620,14 +8641,20 @@
     "name": "雙手劍 [2]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "1152",
     "name": "雙手劍 [3]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "1154",
@@ -8711,7 +8738,10 @@
     "name": "巨大雙手劍 [0]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "1170",
@@ -9117,7 +9147,10 @@
     "name": "茵博斯拳刃 [0]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "1270",
@@ -9159,7 +9192,10 @@
     "name": "斧 [4]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "1304",
@@ -9201,7 +9237,10 @@
     "name": "巨斧 [4]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "1354",
@@ -10636,7 +10675,10 @@
     "name": "海洋魔女之腳鞭 [1]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "1974",
@@ -10762,7 +10804,10 @@
     "name": "石製圓盾 [1]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "2115",
@@ -12253,7 +12298,10 @@
     "name": "金戒指 [0]",
     "type": "equip",
     "category": "equip",
-    "sell": 0
+    "sell": 0,
+    "tags": [
+      "稀有"
+    ]
   },
   {
     "id": "2611",
