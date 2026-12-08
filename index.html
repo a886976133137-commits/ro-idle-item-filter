@@ -81,7 +81,7 @@ input, select, textarea {
   </label>
   <label style="display:flex;align-items:center;gap:8px;margin:8px 0;">
     <input type="checkbox" id="onlyRare" onchange="renderItems()" style="width:20px;height:20px;">
-    只顯示稀有道具
+    只顯示稀有道具（卡片 / ≤1% 裝備）
   </label>
 </div>
 
@@ -270,7 +270,7 @@ function getFilteredItems() {
       else if (hFilter !== 'priority' && h.action !== hFilter) return false;
     }
     if (onlyMap && dropSet.size && !dropSet.has(it.name) && !dropSet.has(it.id)) return false;
-    if (onlyRare && !(it.tags || []).includes('稀有')) return false;
+    if (onlyRare && !it.isRare) return false;
     return true;
   });
 }
@@ -278,7 +278,7 @@ function getFilteredItems() {
 
 function setRarePriority() {
   lastBatchBackup = JSON.parse(JSON.stringify(settings.handling));
-  const rareItems = items.filter(it => (it.tags || []).includes('稀有'));
+  const rareItems = items.filter(it => it.isRare);
   let count = 0;
   // First count current priority
   const currentPriority = Object.values(settings.handling).filter(h => {
@@ -317,9 +317,10 @@ function renderItems() {
     const card = document.createElement('div');
     card.className = 'item-card';
     const tags = (it.tags || []).map(t => `<span class="badge mvp">${t}</span>`).join('');
+    const rareBadge = it.isRare ? `<span class="badge mvp">稀有${it.minDropRate ? ' ' + it.minDropRate + '%' : ''}</span>` : '';
     const catBadge = `<span class="badge ${it.type||'material'}">${it.type||'未分類'}</span>`;
     card.innerHTML = `
-      <div class="item-name">${it.name} · 賣價 ${it.sell||0} Zeny ${catBadge}${tags}</div>
+      <div class="item-name">${it.name} · 賣價 ${it.sell||0} Zeny ${catBadge}${rareBadge}${tags}</div>
       <div class="item-meta">ID: ${it.id}</div>
       <div class="item-btns">
         <button class="${h.action==='none'?'on-none':''}" onclick="setAction('${it.id}','none')">不</button>
