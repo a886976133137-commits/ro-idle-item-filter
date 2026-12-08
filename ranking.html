@@ -22,36 +22,35 @@ h1 { font-size: 20px; margin: 0 0 12px; }
   <label><input type="radio" name="mode" value="all" checked onchange="render()"> 全掉落理論收益</label><br>
   <label><input type="radio" name="mode" value="filtered" onchange="render()"> 依目前設定（僅賣/優先撿）</label>
 </div>
-<div id="list"></div>
+<div id="list">載入中...</div>
 <script>
 let ranking = [];
-let settings = {};
 async function load() {
-  const r = await fetch('data/map_ranking.json');
-  ranking = await r.json();
   try {
-    const s = localStorage.getItem('roIdleItemSettings_v1');
-    if (s) settings = JSON.parse(s);
-  } catch(e) {}
-  render();
+    const r = await fetch('./data/map_ranking.json');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    ranking = await r.json();
+    render();
+  } catch(e) {
+    document.getElementById('list').innerHTML = '<p style="color:red;">載入失敗：' + e.message + '</p>';
+  }
 }
 function render() {
-  const mode = document.querySelector('input[name=mode]:checked').value;
   const list = document.getElementById('list');
   list.innerHTML = '';
-  ranking.slice(0, 50).forEach((m, i) => {
-    let zeny = m.zeny_per_min;
-    // Simple filtered mode: if settings exist, approximate by skipping low-value if not sell/priority
-    // (full client-side recalc would need full drop data; here we show theoretical and note)
+  if (!ranking.length) {
+    list.innerHTML = '<p>沒有資料</p>';
+    return;
+  }
+  ranking.forEach((m, i) => {
     const card = document.createElement('div');
     card.className = 'map-card';
-    const mvpTag = m.mvp_monsters.length ? `<span class="mvp">有 MVP: ${m.mvp_monsters.slice(0,3).join(', ')}</span>` : '';
-    const top = m.contributions[0];
+    const mvpTag = (m.mvp_monsters && m.mvp_monsters.length) ? `<span class="mvp">有 MVP: ${m.mvp_monsters.slice(0,3).join(', ')}</span>` : '';
     card.innerHTML = `
       <div><span class="rank">#${i+1}</span> ${m.name}</div>
-      <div class="zeny">${m.zeny_per_min.toLocaleString()} Z/分　${m.zeny_per_hour.toLocaleString()} Z/時</div>
-      <div class="detail">一般怪物 ${m.normal_monsters} 種 · 權重總計 ${m.total_weight}</div>
-      <div class="detail">主要貢獻: ${top ? top.monster + '（' + top.contrib_per_min + ' Z/分）' : '—'}</div>
+      <div class="zeny">${(m.zeny_per_min||0).toLocaleString()} Z/分　${(m.zeny_per_hour||0).toLocaleString()} Z/時</div>
+      <div class="detail">一般怪物 ${m.normal_monsters||0} 種 · 權重總計 ${m.total_weight||0}</div>
+      <div class="detail">主要貢獻: ${m.top_contrib || '—'}（${m.top_zeny || 0} Z/分）</div>
       ${mvpTag}
     `;
     list.appendChild(card);
