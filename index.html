@@ -108,6 +108,7 @@ input, select, textarea {
   </div>
   <input id="itemSearch" placeholder="道具名稱或 ID，例如：懷錶" oninput="renderItems()">
   <div class="count" id="count">符合篩選 0 件</div>
+  <div class="count" id="priorityCount">優先撿：0 / 500</div>
 </div>
 
 <div class="section">
@@ -117,6 +118,7 @@ input, select, textarea {
     <button class="sell" onclick="batchSet('sell')">篩選結果：回城賣</button>
     <button class="store" onclick="batchSet('store')">篩選結果：存倉</button>
     <button class="priority" onclick="batchSet('priority')">篩選結果：設為優先撿</button>
+    <button class="priority" onclick="setRarePriority()">稀有道具：設為優先撿（不超過500）</button>
     <button class="gray" onclick="batchSet('none')">取消優先撿</button>
     <button class="gray" onclick="batchRestore()">復原</button>
   </div>
@@ -267,10 +269,41 @@ function getFilteredItems() {
   });
 }
 
+
+function setRarePriority() {
+  lastBatchBackup = JSON.parse(JSON.stringify(settings.handling));
+  const rareItems = items.filter(it => (it.tags || []).includes('稀有'));
+  let count = 0;
+  // First count current priority
+  const currentPriority = Object.values(settings.handling).filter(h => {
+    const obj = typeof h === 'string' ? {action:h, priority:false} : h;
+    return obj.priority;
+  }).length;
+  
+  rareItems.forEach(it => {
+    if (count + currentPriority >= 500) return;
+    const cur = settings.handling[it.id] || {action:'none', priority:false};
+    const obj = typeof cur === 'string' ? {action:cur, priority:false} : {...cur};
+    if (!obj.priority) {
+      obj.priority = true;
+      settings.handling[it.id] = obj;
+      count++;
+    }
+  });
+  saveSettings();
+  renderItems();
+  alert(`已將 ${count} 個稀有道具設為優先撿（目前總優先撿：${currentPriority + count} / 500）`);
+}
+
 function renderItems() {
   const list = document.getElementById('itemList');
   const filtered = getFilteredItems();
   document.getElementById('count').textContent = `符合篩選 ${filtered.length} 件`;
+  const pCount = Object.values(settings.handling).filter(h => {
+    const obj = typeof h === 'string' ? {action:h, priority:false} : h;
+    return obj.priority;
+  }).length;
+  document.getElementById('priorityCount').textContent = `優先撿：${pCount} / 500`;
   list.innerHTML = '';
   filtered.forEach(it => {
     const hObj = settings.handling[it.id] || settings.handling[it.name] || {action:'none', priority:false};
