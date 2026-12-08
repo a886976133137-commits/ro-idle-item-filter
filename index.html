@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>RO Idle 地圖掉落物品篩選工具</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 20px; background: #f5f5f7; }
+h1 { color: #333; }
+.map-list { max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; background: white; }
+.map-item { margin: 5px 0; }
+.filters { margin: 20px 0; }
+button { padding: 8px 16px; margin: 5px; background: #007aff; color: white; border: none; border-radius: 6px; cursor: pointer; }
+button:hover { background: #0056b3; }
+table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+th { background: #f0f0f0; }
+.category { display: inline-block; margin: 5px; padding: 5px 10px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; }
+.category.active { background: #007aff; color: white; }
+.handling { display: flex; gap: 10px; margin: 10px 0; }
+</style>
+</head>
+<body>
+<h1>RO Idle 地圖掉落物品篩選</h1>
+<p>勾選地圖後自動載入該地圖怪物掉落物品。支援匯入/匯出設定。</p>
+
+<div>
+<h2>選擇地圖</h2>
+<div id="mapList" class="map-list"></div>
+<button onclick="loadSelectedMaps()">載入選取地圖的掉落物品</button>
+<button onclick="clearSelection()">清除選擇</button>
+</div>
+
+<div class="filters">
+<h2>物品分類篩選</h2>
+<div id="categories">
+<span class="category active" data-cat="all">全部種類</span>
+<span class="category" data-cat="equip">裝備</span>
+<span class="category" data-cat="card">卡片</span>
+<span class="category" data-cat="consumable">消耗品</span>
+<span class="category" data-cat="material">材料</span>
+<span class="category" data-cat="other">其他</span>
+</div>
+<input type="text" id="search" placeholder="搜尋物品名稱或ID" style="margin:10px 0; padding:8px; width:300px;">
+</div>
+
+<div class="handling">
+<strong>處理方式：</strong>
+<button onclick="setHandling('none')">不處理</button>
+<button onclick="setHandling('sell')">回城賣</button>
+<button onclick="setHandling('store')">存倉</button>
+<button onclick="setHandling('priority')">設為優先撿</button>
+<button onclick="setHandling('cancel')">取消優先撿</button>
+</div>
+
+<div>
+<button onclick="exportSettings()">匯出設定 (JSON)</button>
+<button onclick="document.getElementById('importFile').click()">匯入設定</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importSettings(event)">
+</div>
+
+<table id="itemTable">
+<thead>
+<tr><th>物品名稱</th><th>來源怪物 (掉率)</th><th>地圖</th><th>處理方式</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<script>
+let mapsData = [];
+let currentItems = [];
+let handlingMap = {};
+
+const sampleData = [
+  {"id":"abbey01","name":"無名島修道院 1樓","type":"地下城 · 戰鬥區域 · 可瞬移","monsters":[{"name":"惡耗女妖","weight":93},{"name":"地獄貴賓狗","weight":25},{"name":"屠殺腐屍","weight":30},{"name":"襲襠腐屍","weight":33},{"name":"火焰骷髏頭","weight":21},{"name":"綠腐屍","weight":56}],"drops":[{"item":"亡者牙齒","source":"綠腐屍 60%、火焰骷髏頭 60%"},{"item":"動物外皮","source":"地獄貴賓狗 55%"},{"item":"布里刊","source":"惡耗女妖 53.35%"},{"item":"魔物飼料","source":"地獄貴賓狗 50%"},{"item":"骷髏頭","source":"火焰骷髏頭 50%"},{"item":"死人遺骨","source":"襲襠腐屍 45%、地獄貴賓狗 45%"},{"item":"粘稠液體","source":"屠殺腐屍 30%"},{"item":"破舊的白衣","source":"惡耗女妖 30%"},{"item":"搖晃的骷髏","source":"屠殺腐屍 30%、襲襠腐屍 30%"}]},
+  {"id":"abbey02","name":"無名島修道院 地下1樓","type":"地下城 · 戰鬥區域 · 可瞬移","monsters":[{"name":"屠殺腐屍","weight":210},{"name":"襲襠腐屍","weight":70},{"name":"火焰骷髏頭","weight":21},{"name":"行妖術者","weight":7},{"name":"堕落大神官 悉潘","weight":1}],"drops":[{"item":"聖水","source":"堕落大神官 悉潘（限時重生・MVP） 100%"},{"item":"亡者牙齒","source":"火焰骷髏頭 60%"},{"item":"骷髏頭","source":"火焰骷髏頭 50%"},{"item":"死人遺骨","source":"襲襠腐屍 45%、行妖術者（Boss） 45%"},{"item":"粘稠液體","source":"屠殺腐屍 30%"},{"item":"搖晃的骷髏","source":"屠殺腐屍 30%、襲襠腐屍 30%、行妖術者（Boss） 30%"},{"item":"斷裂的農器具","source":"屠殺腐屍 30%"},{"item":"聖杖 英靈","source":"堕落大神官 悉潘（限時重生・MVP） 20%"},{"item":"亡者遺物","source":"屠殺腐屍 15%、襲襠腐屍 15%"}]}
+];
+
+function init() {
+  mapsData = sampleData;
+  const list = document.getElementById('mapList');
+  mapsData.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'map-item';
+    div.innerHTML = `<label><input type="checkbox" value="${m.id}"> ${m.name} (${m.id})</label>`;
+    list.appendChild(div);
+  });
+  document.querySelectorAll('.category').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderTable();
+    });
+  });
+  document.getElementById('search').addEventListener('input', renderTable);
+}
+
+function loadSelectedMaps() {
+  const selected = Array.from(document.querySelectorAll('#mapList input:checked')).map(cb => cb.value);
+  currentItems = [];
+  selected.forEach(id => {
+    const map = mapsData.find(m => m.id === id);
+    if (map && map.drops) {
+      map.drops.forEach(d => {
+        currentItems.push({
+          item: d.item,
+          source: d.source,
+          map: map.name,
+          handling: handlingMap[d.item] || '不處理'
+        });
+      });
+    }
+  });
+  const seen = new Set();
+  currentItems = currentItems.filter(i => {
+    if (seen.has(i.item)) return false;
+    seen.add(i.item);
+    return true;
+  });
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.querySelector('#itemTable tbody');
+  tbody.innerHTML = '';
+  const cat = document.querySelector('.category.active')?.dataset.cat || 'all';
+  const q = document.getElementById('search').value.toLowerCase();
+  currentItems.filter(i => {
+    if (q && !i.item.toLowerCase().includes(q)) return false;
+    if (cat === 'card' && !i.item.includes('卡片')) return false;
+    return true;
+  }).forEach(i => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i.item}</td><td>${i.source}</td><td>${i.map}</td><td>${i.handling}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function setHandling(type) {
+  const names = {none:'不處理', sell:'回城賣', store:'存倉', priority:'優先撿', cancel:'取消優先撿'};
+  currentItems.forEach(i => {
+    handlingMap[i.item] = names[type] || type;
+    i.handling = handlingMap[i.item];
+  });
+  renderTable();
+}
+
+function exportSettings() {
+  const data = {handling: handlingMap, selectedMaps: Array.from(document.querySelectorAll('#mapList input:checked')).map(cb => cb.value)};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ro-idle-item-settings.json';
+  a.click();
+}
+
+function importSettings(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      handlingMap = data.handling || {};
+      if (data.selectedMaps) {
+        document.querySelectorAll('#mapList input').forEach(cb => {
+          cb.checked = data.selectedMaps.includes(cb.value);
+        });
+      }
+      loadSelectedMaps();
+      alert('匯入成功');
+    } catch (err) {
+      alert('匯入失敗：' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function clearSelection() {
+  document.querySelectorAll('#mapList input').forEach(cb => cb.checked = false);
+  currentItems = [];
+  renderTable();
+}
+
+init();
+</script>
+</body>
+</html>
