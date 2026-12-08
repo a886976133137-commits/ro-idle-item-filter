@@ -1,7 +1,50 @@
-# RO Idle 道具自動處理設定工具
+# RO Idle 道具自動處理設定與地圖打錢排行榜
 
-手機優化的道具處理設定網頁，供 GitHub Pages 使用。
+手機優先的道具處理設定網頁，供 GitHub Pages 使用。完全自帶資料（JSON），不依賴外部即時抓取。
 
-- 網址：https://a886976133137-commits.github.io/ro-idle-item-filter/
-- 設定存在流覽器 localStorage，可匯出/匯入 JSON
-- 道具主檔在 `data/items.json`，可貼上新清單增量合併
+## 網址
+https://a886976133137-commits.github.io/ro-idle-item-filter/
+
+- 道具設定頁：index.html
+- 地圖打錢排行榜：ranking.html
+
+## 主要功能
+1. **道具主檔與處理設定**
+   - 完整道具清單（約 1900+ 項）：ID、名稱、分類、售價、isRare 等
+   - 單筆 / 批次切換：不處理 / 回城賣 / 存倉 / 優先捡 / 補給
+   - 篩選：種類、處理方式、名稱/ID 搜尋、依地圖掉落篩選
+   - 匯入 / 匯出 JSON，增量合併保留既有處理設定
+
+2. **稀有道具標記**
+   - 卡片一律 isRare = true
+   - 裝備任一掉落來源機率 ≤ 1% 即 isRare = true（記錄最低掉率）
+   - 其他分類 isRare = false
+   - 「只顯示稀有道具」篩選，可批次設為存倉或優先捡
+
+3. **地圖打錢收益排行榜**
+   - 使用官方地圖、怪物數量、掉落率、道具售價
+   - 排除 MVP / Mini，僅計算一般怪物
+   - 公式：地圖每分鐘預期收益 = Σ [ 100 × (怪物數量_i / 地圖一般怪物總數) × 單怪平均掉落 Zeny_i ]
+   - 同時計算每小時收益
+   - 兩種模式：全掉落理論收益 / 依目前道具處理設定（僅賣或優先捡）的實際收益
+   - 依每分鐘預期 Zeny 由高到低排序
+
+## 檔案結構
+```
+/
+├── index.html          # 道具處理設定主頁
+├── ranking.html        # 地圖打錢排行榜
+├── README.md
+└── data/
+    ├── items.json        # 道具主檔（ID、名稱、分類、售價、isRare...）
+    ├── map-drops.json    # 地圖掉落物清單
+    ├── map_ranking.json  # 預計算地圖收益排行
+    └── sample-maps.json  # 範例地圖資料
+```
+
+## 使用說明
+- 設定存於流覽器 localStorage，可匯出 / 匯入 JSON 備份或換手機。
+- 增量合併新道具時不覆蓋既有處理設定。
+- 所有更新以本專案為主，資料完全自帶。
+
+資料來源：官方資料庫 https://ro-idle.app/info/database
