@@ -256,8 +256,12 @@ function getFilteredItems() {
       if (cat === 'sp' && it.category !== 'sp') return false;
       if (cat === 'other' && !['other','unclassified'].includes(it.category)) return false;
     }
-    const h = settings.handling[it.id] || settings.handling[it.name] || 'none';
-    if (hFilter !== 'all' && h !== hFilter) return false;
+    const hObj = settings.handling[it.id] || settings.handling[it.name] || {action:'none', priority:false};
+    const h = typeof hObj === 'string' ? {action:hObj, priority:false} : hObj;
+    if (hFilter !== 'all') {
+      if (hFilter === 'priority' && !h.priority) return false;
+      else if (hFilter !== 'priority' && h.action !== hFilter) return false;
+    }
     if (onlyMap && dropSet.size && !dropSet.has(it.name) && !dropSet.has(it.id)) return false;
     return true;
   });
@@ -269,7 +273,8 @@ function renderItems() {
   document.getElementById('count').textContent = `符合篩選 ${filtered.length} 件`;
   list.innerHTML = '';
   filtered.forEach(it => {
-    const h = settings.handling[it.id] || settings.handling[it.name] || 'none';
+    const hObj = settings.handling[it.id] || settings.handling[it.name] || {action:'none', priority:false};
+    const h = typeof hObj === 'string' ? {action:hObj, priority:false} : hObj;
     const card = document.createElement('div');
     card.className = 'item-card';
     const tags = (it.tags || []).map(t => `<span class="badge mvp">${t}</span>`).join('');
@@ -278,19 +283,30 @@ function renderItems() {
       <div class="item-name">${it.name} · 賣價 ${it.sell||0} Zeny ${catBadge}${tags}</div>
       <div class="item-meta">ID: ${it.id}</div>
       <div class="item-btns">
-        <button class="${h==='none'?'on-none':''}" onclick="setItem('${it.id}','none')">不</button>
-        <button class="${h==='sell'?'on-sell':''}" onclick="setItem('${it.id}','sell')">賣</button>
-        <button class="${h==='store'?'on-store':''}" onclick="setItem('${it.id}','store')">存</button>
-        <button class="${h==='priority'?'on-priority':''}" onclick="setItem('${it.id}','priority')">優</button>
-        <button class="${h==='supply'?'on-supply':''}" onclick="setItem('${it.id}','supply')">補</button>
+        <button class="${h.action==='none'?'on-none':''}" onclick="setAction('${it.id}','none')">不</button>
+        <button class="${h.action==='sell'?'on-sell':''}" onclick="setAction('${it.id}','sell')">賣</button>
+        <button class="${h.action==='store'?'on-store':''}" onclick="setAction('${it.id}','store')">存</button>
+        <button class="${h.priority?'on-priority':''}" onclick="togglePriority('${it.id}')">優</button>
+        <button class="${h.action==='supply'?'on-supply':''}" onclick="setAction('${it.id}','supply')">補</button>
       </div>
     `;
     list.appendChild(card);
   });
 }
 
-function setItem(id, val) {
-  settings.handling[id] = val;
+function setAction(id, val) {
+  const cur = settings.handling[id] || {action:'none', priority:false};
+  const obj = typeof cur === 'string' ? {action:cur, priority:false} : {...cur};
+  obj.action = val;
+  settings.handling[id] = obj;
+  saveSettings();
+  renderItems();
+}
+function togglePriority(id) {
+  const cur = settings.handling[id] || {action:'none', priority:false};
+  const obj = typeof cur === 'string' ? {action:cur, priority:false} : {...cur};
+  obj.priority = !obj.priority;
+  settings.handling[id] = obj;
   saveSettings();
   renderItems();
 }
@@ -299,7 +315,14 @@ function batchSet(val) {
   lastBatchBackup = JSON.parse(JSON.stringify(settings.handling));
   const filtered = getFilteredItems();
   filtered.forEach(it => {
-    settings.handling[it.id] = val;
+    const cur = settings.handling[it.id] || {action:'none', priority:false};
+    const obj = typeof cur === 'string' ? {action:cur, priority:false} : {...cur};
+    if (val === 'priority') {
+      obj.priority = true;
+    } else {
+      obj.action = val;
+    }
+    settings.handling[it.id] = obj;
   });
   saveSettings();
   renderItems();
