@@ -2,159 +2,205 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RO Idle 地圖掉落物品篩選工具</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RO Idle 道具自動處理設定</title>
 <style>
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
-  margin: 0; padding: 12px; background: #f5f5f7;
-  font-size: 16px; line-height: 1.5; color: #1d1d1f;
+  margin: 0; padding: 10px; background: #f2f2f7; color: #1d1d1f; font-size: 16px;
 }
-h1 { font-size: 22px; margin: 8px 0 4px; }
-h2 { font-size: 18px; margin: 16px 0 8px; }
-p { font-size: 15px; color: #555; margin: 0 0 12px; }
-.map-list {
-  max-height: 420px; overflow-y: auto;
-  border: 1px solid #ddd; padding: 8px; background: white;
-  border-radius: 8px; font-size: 16px;
-}
-.region {
-  margin: 10px 0 4px; font-weight: 700; color: #1d1d1f;
-  padding: 10px 8px; background: #e8e8ed; border-radius: 6px;
-  font-size: 16px; cursor: pointer; user-select: none;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.region::after { content: "▼"; font-size: 12px; transition: transform 0.2s; }
-.region.collapsed::after { transform: rotate(-90deg); }
-.region-maps { }
-.region.collapsed + .region-maps { display: none; }
-.map-item { margin: 6px 0 6px 16px; }
-.map-item label { display: flex; align-items: center; gap: 8px; }
-.map-item input { width: 18px; height: 18px; }
-.map-item.hidden { display: none; }
-.filters { margin: 16px 0; }
+h1 { font-size: 20px; margin: 4px 0 8px; }
+.section { background: white; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.section h2 { font-size: 17px; margin: 0 0 8px; }
 button {
-  padding: 10px 16px; margin: 4px; background: #007aff; color: white;
-  border: none; border-radius: 8px; cursor: pointer; font-size: 15px; min-height: 40px;
+  padding: 12px 16px; margin: 4px; background: #007aff; color: white;
+  border: none; border-radius: 10px; font-size: 15px; min-height: 44px; cursor: pointer;
 }
-button:hover { background: #0056b3; }
 button.secondary { background: #5856d6; }
-button.secondary:hover { background: #3a38b0; }
-table {
-  width: 100%; border-collapse: collapse; background: white;
-  margin-top: 16px; font-size: 15px; border-radius: 8px; overflow: hidden;
+button.gray { background: #e5e5ea; color: #1d1d1f; }
+button.active { background: #007aff; color: white; }
+button.sell { background: #ff9500; color: white; }
+button.store { background: #007aff; color: white; }
+button.priority { background: #af52de; color: white; }
+button.supply { background: #34c759; color: white; }
+input, select, textarea {
+  width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 10px; margin: 6px 0;
 }
-th, td { border: 1px solid #e5e5ea; padding: 12px 8px; text-align: left; word-break: break-word; }
-th { background: #f2f2f7; font-weight: 600; }
-.category {
-  display: inline-block; margin: 4px; padding: 8px 14px;
-  border: 1px solid #ccc; border-radius: 20px; cursor: pointer; font-size: 15px; background: white;
+.cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.cat {
+  padding: 8px 14px; border: 1px solid #ccc; border-radius: 20px; background: white; font-size: 14px;
 }
-.category.active { background: #007aff; color: white; border-color: #007aff; }
-.handling { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; align-items: center; }
-#mapSearch, #search {
-  margin: 8px 0; padding: 12px; width: 100%; font-size: 16px;
-  border: 1px solid #ccc; border-radius: 8px;
+.cat.active { background: #007aff; color: white; border-color: #007aff; }
+.batch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.batch-grid button { margin: 0; min-height: 48px; font-size: 14px; }
+.item-card {
+  background: #f9f9fb; border-radius: 10px; padding: 12px; margin: 8px 0;
+  border: 1px solid #e5e5ea;
 }
-@media (max-width: 600px) {
-  body { font-size: 17px; padding: 10px; }
-  .map-list { max-height: 50vh; }
+.item-name { font-weight: 600; font-size: 16px; }
+.item-meta { font-size: 13px; color: #666; margin: 2px 0 8px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-right: 4px; }
+.badge.material { background: #e8f0fe; color: #1a73e8; }
+.badge.card { background: #fce8e6; color: #c5221f; }
+.badge.mvp { background: #fef7e0; color: #b06000; }
+.item-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.item-btns button {
+  flex: 1; min-width: 52px; padding: 10px 4px; margin: 0; font-size: 15px; min-height: 40px;
+  background: white; color: #333; border: 1px solid #ddd;
+}
+.item-btns button.on-none { background: #e5e5ea; }
+.item-btns button.on-sell { background: #ff9500; color: white; border-color: #ff9500; }
+.item-btns button.on-store { background: #007aff; color: white; border-color: #007aff; }
+.item-btns button.on-priority { background: #af52de; color: white; border-color: #af52de; }
+.item-btns button.on-supply { background: #34c759; color: white; border-color: #34c759; }
+.map-list { max-height: 280px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 6px; }
+.region { font-weight: 700; padding: 8px; background: #e8e8ed; border-radius: 6px; margin: 6px 0; cursor: pointer; }
+.map-item { margin: 4px 0 4px 12px; }
+.count { font-size: 14px; color: #555; margin: 6px 0; }
+.hidden { display: none !important; }
+@media (min-width: 600px) {
+  .batch-grid { grid-template-columns: repeat(3, 1fr); }
 }
 </style>
 </head>
 <body>
-<h1>RO Idle 地圖掉落物品篩選</h1>
-<p>勾選地圖後自動載入該地圖怪物掉落物品。地圖順序依遊戲內列表排列。</p>
+<h1>RO Idle 道具自動處理設定</h1>
 
-<div>
-<h2>選擇地圖</h2>
-<input type="text" id="mapSearch" placeholder="搜尋地圖名稱...">
-<div>
-<button onclick="selectAll()" class="secondary">全選</button>
-<button onclick="clearSelection()">清除選擇</button>
-</div>
-<div id="mapList" class="map-list"></div>
-<button onclick="loadSelectedMaps()">載入選取地圖的掉落物品</button>
-</div>
-
-<div class="filters">
-<h2>物品分類篩選</h2>
-<div id="categories">
-<span class="category active" data-cat="all">全部種類</span>
-<span class="category" data-cat="equip">裝備</span>
-<span class="category" data-cat="card">卡片</span>
-<span class="category" data-cat="consumable">消耗品</span>
-<span class="category" data-cat="material">材料</span>
-<span class="category" data-cat="other">其他</span>
-</div>
-<input type="text" id="search" placeholder="搜尋物品名稱或ID">
+<div class="section">
+  <h2>選擇巡迴地圖（可選）</h2>
+  <input id="mapSearch" placeholder="搜尋地圖...">
+  <div>
+    <button class="secondary" onclick="selectAllMaps()">全選地圖</button>
+    <button class="gray" onclick="clearMaps()">清除地圖</button>
+  </div>
+  <div id="mapList" class="map-list"></div>
+  <label style="display:flex;align-items:center;gap:8px;margin:8px 0;">
+    <input type="checkbox" id="onlyMapDrops" onchange="renderItems()" style="width:20px;height:20px;">
+    只顯示巡迴地圖的掉落
+  </label>
 </div>
 
-<div class="handling">
-<strong>處理方式：</strong>
-<button onclick="setHandling('none')">不處理</button>
-<button onclick="setHandling('sell')">回城賣</button>
-<button onclick="setHandling('store')">存倉</button>
-<button onclick="setHandling('priority')">設為優先撿</button>
-<button onclick="setHandling('cancel')">取消優先撿</button>
+<div class="section">
+  <h2>種類篩選</h2>
+  <div class="cats" id="cats">
+    <span class="cat active" data-cat="all">全部種類</span>
+    <span class="cat" data-cat="equip">裝備</span>
+    <span class="cat" data-cat="card">卡片</span>
+    <span class="cat" data-cat="consumable">消耗品</span>
+    <span class="cat" data-cat="hp">HP 藥水</span>
+    <span class="cat" data-cat="sp">SP 藥水</span>
+    <span class="cat" data-cat="func">功能藥劑</span>
+    <span class="cat" data-cat="ammo">彈藥</span>
+    <span class="cat" data-cat="material">材料</span>
+    <span class="cat" data-cat="other">其他</span>
+    <span class="cat" data-cat="unclassified">未分類</span>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <select id="handlingFilter" onchange="renderItems()">
+      <option value="all">處理方式：全部</option>
+      <option value="none">不處理</option>
+      <option value="sell">回城賣</option>
+      <option value="store">存倉</option>
+      <option value="priority">優先撿</option>
+      <option value="supply">補給</option>
+    </select>
+  </div>
+  <input id="itemSearch" placeholder="道具名稱或 ID，例如：懷錶" oninput="renderItems()">
+  <div class="count" id="count">符合篩選 0 件</div>
 </div>
 
-<div>
-<button onclick="exportSettings()">匯出設定 (JSON)</button>
-<button onclick="document.getElementById('importFile').click()">匯入設定</button>
-<input type="file" id="importFile" accept=".json" style="display:none" onchange="importSettings(event)">
+<div class="section">
+  <h2>批次處理（只套用目前篩選結果）</h2>
+  <div class="batch-grid">
+    <button class="gray" onclick="batchSet('none')">篩選結果：不處理</button>
+    <button class="sell" onclick="batchSet('sell')">篩選結果：回城賣</button>
+    <button class="store" onclick="batchSet('store')">篩選結果：存倉</button>
+    <button class="priority" onclick="batchSet('priority')">篩選結果：設為優先撿</button>
+    <button class="gray" onclick="batchSet('none')">取消優先撿</button>
+    <button class="gray" onclick="batchRestore()">復原</button>
+  </div>
 </div>
 
-<table id="itemTable">
-<thead>
-<tr><th>物品名稱</th><th>來源怪物 (掉率)</th><th>地圖</th><th>處理方式</th></tr>
-</thead>
-<tbody></tbody>
-</table>
+<div class="section">
+  <h2>道具清單</h2>
+  <div id="itemList"></div>
+</div>
+
+<div class="section">
+  <h2>設定匯入 / 匯出</h2>
+  <button onclick="exportSettings()">匯出設定 JSON</button>
+  <button class="secondary" onclick="document.getElementById('importFile').click()">匯入設定</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importSettings(event)">
+  <p style="font-size:13px;color:#666;">設定會自動存在本機流覽器。換手機時請匯出後再匯入。</p>
+</div>
+
+<div class="section">
+  <h2>增量同步新道具</h2>
+  <p style="font-size:14px;">貼上新道具 JSON 陣列（只新增未存在的，不覆蓋已設定的處理方式）。</p>
+  <textarea id="newItemsJson" rows="6" placeholder='[{"id":"xxx","name":"新道具","type":"material","sell":100}]'></textarea>
+  <button onclick="mergeNewItems()">合併新道具</button>
+  <button class="secondary" onclick="exportFullItems()">匯出完整道具主檔</button>
+</div>
 
 <script>
-let mapsData = [];
-let currentItems = [];
-let handlingMap = {};
+const STORAGE_KEY = 'roIdleItemSettings_v1';
+
+let items = [];
+let settings = { handling: {}, selectedMaps: [] };
+let lastBatchBackup = null;
 
 const regions = [
-  {name: "普隆德拉", maps: ["普隆德拉原野 00","普隆德拉原野 01","普隆德拉原野 02","普隆德拉原野 03","普隆德拉原野 04","普隆德拉原野 05","普隆德拉原野 06","普隆德拉原野 07","普隆德拉原野 08","普隆德拉原野 09","普隆德拉原野 10","普隆德拉原野 11","普隆德拉迷宮森林 1樓","普隆德拉迷宮森林 2樓","普隆德拉迷宮森林 3樓","普隆德拉地下水道 1樓","普隆德拉地下水道 2樓","普隆德拉地下水道 3樓","普隆德拉地下水道 4樓"]},
-  {name: "依斯魯得島", maps: ["衛星都市 依斯魯得島（城鎮）","依斯魯得島 海盜地洞密穴 1樓","依斯魯得島 海盜地洞密穴 2樓","依斯魯得島 海盜地洞密穴 3樓","依斯魯得島 海盜地洞密穴 4樓","依斯魯得島 海盜地洞密穴 5樓"]},
-  {name: "吉芬", maps: ["魔法之都 吉芬（城鎮）","吉芬地下密穴 1樓","吉芬地下密穴 2樓","吉芬地下密穴 3樓","吉芬原野 00","吉芬原野 01","吉芬原野 02","吉芬原野 03","吉芬原野 04","冷艷舞姬村","吉芬原野 06","吉芬原野 07","吉芬原野 08","吉芬原野 09","吉芬原野 11","克特森林","怖立特離亞","西邊 獸人村","吉芬獸人地下洞穴 1樓","吉芬獸人地下洞穴 2樓","獸人村"]},
-  {name: "斐揚", maps: ["斐揚 弓箭手村（城鎮）","山岳之都 斐揚（城鎮）","斐揚洞穴 1樓","斐揚洞穴 2樓","斐揚洞穴 3樓","斐揚洞穴 4樓(廢村)","斐揚洞穴 5樓(廢村)","斐揚森林 01","斐揚森林 02","斐揚森林 03","斐揚森林 05","斐揚森林 06","斐揚森林 07","斐揚森林 08","斐揚森林 09","斐揚森林 10","斐揚森林 11"]},
-  {name: "夢羅克", maps: ["夢羅克 金字塔營地（城鎮）","沙漠之都 夢羅克（城鎮）","夢羅克螞蟻地獄密穴 1樓","夢羅克螞蟻地獄密穴 2樓","夢羅克人面獅身像 地下1樓","夢羅克人面獅身像 地下 2樓","夢羅克人面獅身像 地下 3樓","夢羅克人面獅身像 地下 4樓","夢羅克人面獅身像 地下 5樓","蘇克拉特沙漠 01","蘇克拉特沙漠 02","蘇克拉特沙漠 03","蘇克拉特沙漠 07","蘇克拉特沙漠 11","蘇克拉特沙漠 12","蘇克拉特沙漠 13","蘇克拉特沙漠 16","蘇克拉特沙漠 17","蘇克拉特沙漠 18","夢羅克金字塔 1樓","夢羅克金字塔 2樓","夢羅克金字塔 3樓","夢羅克金字塔 4樓","夢羅克金字塔 地下1樓","夢羅克金字塔 地下 2樓","蘇克拉特沙漠 04"]},
-  {name: "艾爾貝塔", maps: ["港都 艾爾貝塔（城鎮）","艾爾貝塔沉船 1樓","艾爾貝塔沉船 2樓","烏龜島","烏龜島 密穴","良龜村","舊良宮","地下 沼澤地帶"]},
-  {name: "艾爾帕蘭", maps: ["運河之都 艾爾帕蘭（城鎮）","艾爾帕蘭鐘塔 地下1樓","艾爾帕蘭鐘塔 地下 2樓","艾爾帕蘭鐘塔 地下 3樓","艾爾帕蘭鐘塔 地下 4樓","艾爾帕蘭鐘塔 地上1樓","艾爾帕蘭鐘塔 地上2樓","艾爾帕蘭鐘塔 地上3樓","艾爾帕蘭鐘塔 地上4樓"]},
-  {name: "妙勒尼山脈", maps: ["妙勒尼廢礦 1樓","妙勒尼廢礦 2樓","妙勒尼廢礦 3樓","妙勒妙勒尼山脈北區 01","妙勒妙勒尼山脈北區 02","妙勒妙勒尼山脈北區 03","妙勒妙勒尼山脈北區 04","妙勒妙勒尼山脈北區 05","妙勒妙勒尼山脈南區 06","妙勒妙勒尼山脈南區 07","妙勒妙勒尼山脈南區 08","妙勒妙勒尼山脈 南邊山麓","妙勒妙勒尼山脈南區 10","妙勒妙勒尼山脈南區 11","妙勒妙勒尼山脈 北邊山麓"]},
-  {name: "克雷斯特漢姆古城", maps: ["克雷斯特漢姆古城 1樓","克雷斯特漢姆古城 2樓","克雷斯特漢姆古城 修道院","克雷斯特漢姆古城 地下公墓","克雷斯特漢姆古城 地下洞穴 1樓","克雷斯特漢姆古城 地下洞穴 2樓","克雷斯特漢姆古城 室內","克雷斯特漢姆古城 騎士團 1樓","克雷斯特漢姆古城 騎士團 2樓","克雷斯特漢姆古城 地下監獄 1樓","克雷斯特漢姆古城 地下監獄 2樓","克雷斯特漢姆古城 地下水道 1樓","克雷斯特漢姆古城 地下水道 2樓","克雷斯特漢姆古城 地下水道 3樓","克雷斯特漢姆古城 地下水道 4樓","克雷斯特漢姆古城 樓梯密穴","克雷斯特漢姆古城"]},
-  {name: "克魔島", maps: ["海邊之都 克魔島（城鎮）","克魔島西邊洞穴加露","克魔島北邊洞穴盧安達","克魔島東邊洞穴馬吾","克魔島巴不其卡森林","克魔島克克魔海邊 02","克魔島基乃依沼澤地","克魔島克克魔海邊 04","克魔島巴不其卡森林邊界","要塞都市 山特樂曼西區","發樂斯 燈塔島","要塞都市 山特樂曼東區","要塞都市 山特樂曼南區"]},
-  {name: "朱諾", maps: ["秀發茲發德共和國首都朱諾（城鎮）","機械娃娃工廠 1樓","機械娃娃工廠 2樓","朱諾 諾可羅德 1樓","朱諾 諾可羅德 2樓","秀發茲發德國界檢查站","啟 海伊洛別墅","爾邁斯 瀑雷德 03","爾邁斯 瀑雷德 04","爾邁斯 瀑雷德 05","爾邁斯 瀑雷德 06","爾邁斯峽谷(深淵峽谷)","朱諾 啟 海伊洛學院","朱諾 原野","朱諾原野"]},
-  {name: "汶巴拉", maps: ["雨檀族村落 汶巴拉（城鎮）","汶巴拉樹木裡的木工所","汶巴拉樹木裡的異界通路","汶巴拉嚕嚕卡森林","汶巴拉滬家森林","汶巴拉卡拉拉森林","汶巴拉滬家叢林","禾貝勒開米勒之泉(天地樹葉樹幹)"]},
-  {name: "尼芙菲姆", maps: ["亡者國都 尼芙菲姆（城鎮）","尼芙菲姆 偏遠村落斯凱領頓","尼芙菲姆 鬼峽谷"]},
-  {name: "天津町", maps: ["天水之國 天津町（城鎮）","天津町 榻榻米迷宮","天津町 地下森林戰場","天津町 地下神舍","天津町原野"]},
-  {name: "崑崙", maps: ["神仙之島崑崙（城鎮）","崑崙西王母神殿","崑崙神仙的圍棋臺","崑崙武陵道院","崑崙原野"]},
-  {name: "薑餅城", maps: ["白雪村落 薑餅城（城鎮）","薑餅城玩具工廠倉庫","薑餅城玩具分類場","薑餅城原野"]},
-  {name: "龍之城", maps: ["古都龍之城（城鎮）","龍之城王陵","龍之城王陵內部","龍之城審良宮","龍之城原野"]},
-  {name: "艾音布羅克", maps: ["採礦村艾音貝赫（城鎮）","鋼鐵之都 艾音布羅克（城鎮）","艾音貝赫礦山 1樓","艾音貝赫礦山 2樓","艾音布羅克原野 01","艾音布羅克 原野","艾音布羅克原野 03","艾音布羅克原野 04","艾音布羅克原野 05","艾音布羅克原野 06","艾音布羅克原野 07","艾音布羅克原野 08","艾音布羅克原野 09","艾音布羅克原野 10"]},
-  {name: "哀哟泰雅", maps: ["哀哟泰雅（城鎮）","哀哟泰雅 古神殿迷宮","哀哟泰雅 古神殿內部","哀哟泰雅原野 01","哀哟泰雅原野 02"]},
-  {name: "里希塔樂鎮", maps: ["企業之都里希塔樂鎮（城鎮）","活體實驗研究所 地下1樓","活體實驗研究所 地下 2樓","活體實驗研究所 地下 3樓","里希塔樂鎮原野 01","里希塔樂鎮原野(死神峽谷)","里希塔樂鎮原野 03"]},
-  {name: "優配擂斯", maps: ["優配擂斯中心部","優配擂斯廢墟外部","優配擂斯廢墟內部"]},
-  {name: "毀葛", maps: ["田園都市 毀葛（城鎮）","毀葛深淵湖水 地下洞穴 1樓","毀葛深淵湖水 地下洞穴 2樓","毀葛深淵湖水 地下洞穴 3樓","毀葛原野 02","狩獵區","毀葛原野 04","毀葛深淵湖水","毀葛原野 06","毀葛 原野","毀葛奧丁神殿西區","毀葛奧丁神殿南區","毀葛奧丁神殿北區"]},
-  {name: "拉赫", maps: ["阿盧納貝茲 教國首都 拉赫（城鎮）","拉赫冰穴 1樓","拉赫冰穴 2樓","拉赫冰穴 3樓","拉赫 阿巫敦拉草原 01","拉赫歐茲峽谷 02","拉赫 伊達平原 03","拉赫 阿巫敦拉草原 04","拉赫 阿巫敦拉草原 05","浦勒吐盧納","拉赫歐茲峽谷 07","拉赫 伊達平原 08","拉赫阿巫敦拉草原","拉赫歐茲峽谷 10","拉赫伊達平原","拉赫 伊達平原 12","拉赫眼淚之海岸","拉赫神殿聖域一樓北區","拉赫神殿聖域一樓西區","拉赫神殿聖域一樓東區","拉赫神殿聖域一樓南區","拉赫神殿聖域二樓中區"]},
-  {name: "菲音斯", maps: ["菲音斯 托爾火山洞穴 1樓","菲音斯 托爾火山洞穴 2樓","菲音斯 托爾火山洞穴 3樓"]},
-  {name: "無名島", maps: ["無名島修道院 1樓","無名島修道院 地下1樓","無名島修道院 地下2樓","無名島"]},
-  {name: "莫斯科維亞", maps: ["莫斯科森林","莫斯科森林深處","莫斯科森林最深處","莫斯科原野"]},
-  {name: "魔怒克", maps: ["魔怒克原野 01","魔怒克原野 02","魔怒克原野 03"]}
+  {name:"普隆德拉", maps:["普隆德拉原野 00","普隆德拉原野 01","普隆德拉原野 02","普隆德拉原野 03","普隆德拉原野 04","普隆德拉原野 05","普隆德拉原野 06","普隆德拉原野 07","普隆德拉原野 08","普隆德拉原野 09","普隆德拉原野 10","普隆德拉原野 11","普隆德拉迷宮森林 1樓","普隆德拉迷宮森林 2樓","普隆德拉迷宮森林 3樓","普隆德拉地下水道 1樓","普隆德拉地下水道 2樓","普隆德拉地下水道 3樓","普隆德拉地下水道 4樓"]},
+  {name:"依斯魯得島", maps:["衛星都市 依斯魯得島（城鎮）","依斯魯得島 海盜地洞密穴 1樓","依斯魯得島 海盜地洞密穴 2樓","依斯魯得島 海盜地洞密穴 3樓","依斯魯得島 海盜地洞密穴 4樓","依斯魯得島 海盜地洞密穴 5樓"]},
+  {name:"吉芬", maps:["魔法之都 吉芬（城鎮）","吉芬地下密穴 1樓","吉芬地下密穴 2樓","吉芬地下密穴 3樓","吉芬原野 00","吉芬原野 01","吉芬原野 02","吉芬原野 03","吉芬原野 04","冷艷舞姬村","吉芬原野 06","吉芬原野 07","吉芬原野 08","吉芬原野 09","吉芬原野 11","克特森林","怖立特離亞","西邊 獸人村","吉芬獸人地下洞穴 1樓","吉芬獸人地下洞穴 2樓","獸人村"]},
+  {name:"斐揚", maps:["斐揚 弓箭手村（城鎮）","山岳之都 斐揚（城鎮）","斐揚洞穴 1樓","斐揚洞穴 2樓","斐揚洞穴 3樓","斐揚洞穴 4樓(廢村)","斐揚洞穴 5樓(廢村)","斐揚森林 01","斐揚森林 02","斐揚森林 03","斐揚森林 05","斐揚森林 06","斐揚森林 07","斐揚森林 08","斐揚森林 09","斐揚森林 10","斐揚森林 11"]},
+  {name:"夢羅克", maps:["夢羅克 金字塔營地（城鎮）","沙漠之都 夢羅克（城鎮）","夢羅克螞蟻地獄密穴 1樓","夢羅克螞蟻地獄密穴 2樓","夢羅克人面獅身像 地下1樓","夢羅克人面獅身像 地下 2樓","夢羅克人面獅身像 地下 3樓","夢羅克人面獅身像 地下 4樓","夢羅克人面獅身像 地下 5樓","蘇克拉特沙漠 01","蘇克拉特沙漠 02","蘇克拉特沙漠 03","蘇克拉特沙漠 07","蘇克拉特沙漠 11","蘇克拉特沙漠 12","蘇克拉特沙漠 13","蘇克拉特沙漠 16","蘇克拉特沙漠 17","蘇克拉特沙漠 18","夢羅克金字塔 1樓","夢羅克金字塔 2樓","夢羅克金字塔 3樓","夢羅克金字塔 4樓","夢羅克金字塔 地下1樓","夢羅克金字塔 地下 2樓","蘇克拉特沙漠 04"]},
+  {name:"無名島", maps:["無名島修道院 1樓","無名島修道院 地下1樓","無名島修道院 地下2樓","無名島"]}
 ];
 
-const sampleData = [
-  {id: "abbey01", name: "無名島修道院 1樓", drops: [{"item":"亡者牙齒","source":"綠腐屍 60%、火焰骷髏頭 60%"},{"item":"動物外皮","source":"地獄貴賓狗 55%"},{"item":"布里刊","source":"惡耗女妖 53.35%"},{"item":"魔物飼料","source":"地獄貴賓狗 50%"},{"item":"骷髏頭","source":"火焰骷髏頭 50%"},{"item":"死人遺骨","source":"襲襠腐屍 45%、地獄貴賓狗 45%"},{"item":"粘稠液體","source":"屠殺腐屍 30%"},{"item":"破舊的白衣","source":"惡耗女妖 30%"},{"item":"搖晃的骷髏","source":"屠殺腐屍 30%、襲襠腐屍 30%"}]},
-  {id: "abbey02", name: "無名島修道院 地下1樓", drops: [{"item":"聖水","source":"堕落大神官 悉潘（限時重生・MVP） 100%"},{"item":"亡者牙齒","source":"火焰骷髏頭 60%"},{"item":"骷髏頭","source":"火焰骷髏頭 50%"},{"item":"死人遺骨","source":"襲襠腐屍 45%、行妖術者（Boss） 45%"},{"item":"粘稠液體","source":"屠殺腐屍 30%"},{"item":"搖晃的骷髏","source":"屠殺腐屍 30%、襲襠腐屍 30%、行妖術者（Boss） 30%"},{"item":"斷裂的農器具","source":"屠殺腐屍 30%"},{"item":"聖杖 英靈","source":"堕落大神官 悉潘（限時重生・MVP） 20%"},{"item":"亡者遺物","source":"屠殺腐屍 15%、襲襠腐屍 15%"}]}
-];
+// 簡單掉落對應（例子，之後可擴充）
+const mapDrops = {
+  "無名島修道院 1樓": ["亡者牙齒","動物外皮","布里刊","魔物飼料","骷髏頭","死人遺骨","粘稠液體","破舊的白衣","搖晃的骷髏"],
+  "無名島修道院 地下1樓": ["聖水","亡者牙齒","骷髏頭","死人遺骨","粘稠液體","搖晃的骷髏","斷裂的農器具","聖杖 英靈","亡者遺物"]
+};
 
-function init() {
-  mapsData = sampleData;
+function loadSettings() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) settings = JSON.parse(s);
+  } catch(e) {}
+  if (!settings.handling) settings.handling = {};
+  if (!settings.selectedMaps) settings.selectedMaps = [];
+}
+function saveSettings() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+}
+
+async function loadItems() {
+  try {
+    const res = await fetch('data/items.json');
+    if (res.ok) items = await res.json();
+  } catch(e) {
+    items = [
+      {id:"diamond", name:"1克拉鑽石", type:"material", category:"material", sell:5000, tags:["MVP"]},
+      {id:"red_potion", name:"紅色藥水", type:"consumable", category:"hp", sell:10}
+    ];
+  }
+  // 補上一些常見掉落物，確保有資料
+  const extras = [
+    {id:"dead_tooth", name:"亡者牙齒", type:"material", category:"material", sell:1},
+    {id:"animal_skin", name:"動物外皮", type:"material", category:"material", sell:5},
+    {id:"sticky_mucus", name:"粘稠液體", type:"material", category:"material", sell:2},
+    {id:"skull", name:"骷髏頭", type:"material", category:"material", sell:3},
+    {id:"dead_bone", name:"死人遺骨", type:"material", category:"material", sell:4}
+  ];
+  extras.forEach(e => {
+    if (!items.find(i => i.id === e.id || i.name === e.name)) items.push(e);
+  });
+}
+
+function initMaps() {
   const list = document.getElementById('mapList');
   regions.forEach(region => {
     const header = document.createElement('div');
@@ -162,145 +208,206 @@ function init() {
     header.textContent = region.name + ' (' + region.maps.length + ')';
     header.onclick = () => header.classList.toggle('collapsed');
     list.appendChild(header);
-
     const mapsDiv = document.createElement('div');
-    mapsDiv.className = 'region-maps';
     region.maps.forEach(mapName => {
       const div = document.createElement('div');
       div.className = 'map-item';
-      const id = mapName.replace(/\s+/g, '_').replace(/[()（）]/g, '');
-      div.innerHTML = `<label><input type="checkbox" value="${id}" data-name="${mapName}"> ${mapName}</label>`;
+      const id = mapName.replace(/\s+/g,'_').replace(/[()（）]/g,'');
+      const checked = settings.selectedMaps.includes(mapName) ? 'checked' : '';
+      div.innerHTML = `<label><input type="checkbox" value="${mapName}" ${checked} onchange="onMapChange()"> ${mapName}</label>`;
       mapsDiv.appendChild(div);
     });
     list.appendChild(mapsDiv);
   });
-
-  document.querySelectorAll('.category').forEach(el => {
-    el.addEventListener('click', () => {
-      document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      renderTable();
-    });
-  });
-  document.getElementById('search').addEventListener('input', renderTable);
   document.getElementById('mapSearch').addEventListener('input', filterMaps);
 }
 
 function filterMaps() {
-  const q = document.getElementById('mapSearch').value.toLowerCase().trim();
-  document.querySelectorAll('.map-item').forEach(item => {
-    const name = item.textContent.toLowerCase();
-    item.classList.toggle('hidden', q && !name.includes(q));
+  const q = document.getElementById('mapSearch').value.toLowerCase();
+  document.querySelectorAll('.map-item').forEach(el => {
+    el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
   });
-  // 自動展開有結果的區域
-  if (q) {
-    document.querySelectorAll('.region').forEach(header => {
-      const maps = header.nextElementSibling;
-      if (maps && maps.querySelector('.map-item:not(.hidden)')) {
-        header.classList.remove('collapsed');
-      }
+}
+
+function onMapChange() {
+  settings.selectedMaps = Array.from(document.querySelectorAll('#mapList input:checked')).map(cb => cb.value);
+  saveSettings();
+  renderItems();
+}
+function selectAllMaps() {
+  document.querySelectorAll('#mapList input[type=checkbox]').forEach(cb => cb.checked = true);
+  onMapChange();
+}
+function clearMaps() {
+  document.querySelectorAll('#mapList input[type=checkbox]').forEach(cb => cb.checked = false);
+  onMapChange();
+}
+
+function getFilteredItems() {
+  const cat = document.querySelector('.cat.active')?.dataset.cat || 'all';
+  const hFilter = document.getElementById('handlingFilter').value;
+  const q = document.getElementById('itemSearch').value.toLowerCase().trim();
+  const onlyMap = document.getElementById('onlyMapDrops').checked;
+
+  let dropSet = new Set();
+  if (onlyMap && settings.selectedMaps.length) {
+    settings.selectedMaps.forEach(m => {
+      (mapDrops[m] || []).forEach(d => dropSet.add(d));
     });
+  }
+
+  return items.filter(it => {
+    if (q && !it.name.toLowerCase().includes(q) && !it.id.toLowerCase().includes(q)) return false;
+    if (cat !== 'all') {
+      if (cat === 'equip' && it.type !== 'equip') return false;
+      if (cat === 'card' && it.type !== 'card') return false;
+      if (cat === 'consumable' && it.type !== 'consumable') return false;
+      if (cat === 'material' && it.type !== 'material') return false;
+      if (cat === 'ammo' && it.category !== 'ammo') return false;
+      if (cat === 'hp' && it.category !== 'hp') return false;
+      if (cat === 'sp' && it.category !== 'sp') return false;
+      if (cat === 'other' && !['other','unclassified'].includes(it.category)) return false;
+    }
+    const h = settings.handling[it.id] || settings.handling[it.name] || 'none';
+    if (hFilter !== 'all' && h !== hFilter) return false;
+    if (onlyMap && dropSet.size && !dropSet.has(it.name) && !dropSet.has(it.id)) return false;
+    return true;
+  });
+}
+
+function renderItems() {
+  const list = document.getElementById('itemList');
+  const filtered = getFilteredItems();
+  document.getElementById('count').textContent = `符合篩選 ${filtered.length} 件`;
+  list.innerHTML = '';
+  filtered.forEach(it => {
+    const h = settings.handling[it.id] || settings.handling[it.name] || 'none';
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    const tags = (it.tags || []).map(t => `<span class="badge mvp">${t}</span>`).join('');
+    const catBadge = `<span class="badge ${it.type||'material'}">${it.type||'未分類'}</span>`;
+    card.innerHTML = `
+      <div class="item-name">${it.name} · 賣價 ${it.sell||0} Zeny ${catBadge}${tags}</div>
+      <div class="item-meta">ID: ${it.id}</div>
+      <div class="item-btns">
+        <button class="${h==='none'?'on-none':''}" onclick="setItem('${it.id}','none')">不</button>
+        <button class="${h==='sell'?'on-sell':''}" onclick="setItem('${it.id}','sell')">賣</button>
+        <button class="${h==='store'?'on-store':''}" onclick="setItem('${it.id}','store')">存</button>
+        <button class="${h==='priority'?'on-priority':''}" onclick="setItem('${it.id}','priority')">優</button>
+        <button class="${h==='supply'?'on-supply':''}" onclick="setItem('${it.id}','supply')">補</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function setItem(id, val) {
+  settings.handling[id] = val;
+  saveSettings();
+  renderItems();
+}
+
+function batchSet(val) {
+  lastBatchBackup = JSON.parse(JSON.stringify(settings.handling));
+  const filtered = getFilteredItems();
+  filtered.forEach(it => {
+    settings.handling[it.id] = val;
+  });
+  saveSettings();
+  renderItems();
+}
+function batchRestore() {
+  if (lastBatchBackup) {
+    settings.handling = lastBatchBackup;
+    saveSettings();
+    renderItems();
   }
 }
 
-function selectAll() {
-  document.querySelectorAll('#mapList input[type="checkbox"]').forEach(cb => {
-    if (!cb.closest('.map-item').classList.contains('hidden')) {
-      cb.checked = true;
-    }
-  });
-}
-
-function loadSelectedMaps() {
-  const selected = Array.from(document.querySelectorAll('#mapList input:checked')).map(cb => ({
-    id: cb.value,
-    name: cb.dataset.name
-  }));
-  currentItems = [];
-  selected.forEach(sel => {
-    const map = mapsData.find(m => m.name === sel.name || m.id === sel.id);
-    if (map && map.drops) {
-      map.drops.forEach(d => {
-        currentItems.push({
-          item: d.item,
-          source: d.source,
-          map: map.name,
-          handling: handlingMap[d.item] || '不處理'
-        });
-      });
-    }
-  });
-  const seen = new Set();
-  currentItems = currentItems.filter(i => {
-    if (seen.has(i.item)) return false;
-    seen.add(i.item);
-    return true;
-  });
-  renderTable();
-}
-
-function renderTable() {
-  const tbody = document.querySelector('#itemTable tbody');
-  tbody.innerHTML = '';
-  const cat = document.querySelector('.category.active')?.dataset.cat || 'all';
-  const q = document.getElementById('search').value.toLowerCase();
-  currentItems.filter(i => {
-    if (q && !i.item.toLowerCase().includes(q)) return false;
-    if (cat === 'card' && !i.item.includes('卡片')) return false;
-    return true;
-  }).forEach(i => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${i.item}</td><td>${i.source}</td><td>${i.map}</td><td>${i.handling}</td>`;
-    tbody.appendChild(tr);
-  });
-}
-
-function setHandling(type) {
-  const names = {none:'不處理', sell:'回城賣', store:'存倉', priority:'優先撿', cancel:'取消優先撿'};
-  currentItems.forEach(i => {
-    handlingMap[i.item] = names[type] || type;
-    i.handling = handlingMap[i.item];
-  });
-  renderTable();
-}
-
 function exportSettings() {
-  const data = {handling: handlingMap, selectedMaps: Array.from(document.querySelectorAll('#mapList input:checked')).map(cb => cb.value)};
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'ro-idle-item-settings.json';
-  a.click();
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    handling: settings.handling,
+    selectedMaps: settings.selectedMaps
+  };
+  downloadJSON(data, 'ro-idle-settings.json');
 }
-
 function importSettings(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = (ev) => {
+  reader.onload = ev => {
     try {
       const data = JSON.parse(ev.target.result);
-      handlingMap = data.handling || {};
-      if (data.selectedMaps) {
-        document.querySelectorAll('#mapList input').forEach(cb => {
-          cb.checked = data.selectedMaps.includes(cb.value);
-        });
-      }
-      loadSelectedMaps();
+      if (data.handling) settings.handling = data.handling;
+      if (data.selectedMaps) settings.selectedMaps = data.selectedMaps;
+      saveSettings();
+      // 重新勾選地圖
+      document.querySelectorAll('#mapList input').forEach(cb => {
+        cb.checked = settings.selectedMaps.includes(cb.value);
+      });
+      renderItems();
       alert('匯入成功');
-    } catch (err) {
-      alert('匯入失敗：' + err.message);
-    }
+    } catch(err) { alert('匯入失敗：' + err.message); }
   };
   reader.readAsText(file);
 }
 
-function clearSelection() {
-  document.querySelectorAll('#mapList input').forEach(cb => cb.checked = false);
-  currentItems = [];
-  renderTable();
+function mergeNewItems() {
+  const txt = document.getElementById('newItemsJson').value.trim();
+  if (!txt) return alert('請貼上 JSON');
+  try {
+    const arr = JSON.parse(txt);
+    if (!Array.isArray(arr)) throw new Error('必須是陣列');
+    let added = 0;
+    arr.forEach(ni => {
+      if (!ni.id && !ni.name) return;
+      const exist = items.find(i => i.id === ni.id || i.name === ni.name);
+      if (!exist) {
+        items.push({
+          id: ni.id || ni.name.replace(/\s/g,'_'),
+          name: ni.name || ni.id,
+          type: ni.type || 'material',
+          category: ni.category || ni.type || 'unclassified',
+          sell: ni.sell || 0,
+          tags: ni.tags || []
+        });
+        added++;
+      }
+    });
+    alert(`已新增 ${added} 個道具（已存在的不覆蓋設定）`);
+    renderItems();
+  } catch(err) { alert('解析失敗：' + err.message); }
 }
 
+function exportFullItems() {
+  downloadJSON(items, 'items-updated.json');
+}
+
+function downloadJSON(obj, filename) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+// 種類切換
+ document.querySelectorAll('.cat').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderItems();
+  });
+});
+
+async function init() {
+  loadSettings();
+  await loadItems();
+  initMaps();
+  renderItems();
+}
 init();
 </script>
 </body>
