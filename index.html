@@ -79,6 +79,10 @@ input, select, textarea {
     <input type="checkbox" id="onlyMapDrops" onchange="renderItems()" style="width:20px;height:20px;">
     只顯示巡迴地圖的掉落
   </label>
+  <label style="display:flex;align-items:center;gap:8px;margin:8px 0;">
+    <input type="checkbox" id="onlyRare" onchange="renderItems()" style="width:20px;height:20px;">
+    只顯示稀有道具
+  </label>
 </div>
 
 <div class="section">
@@ -238,6 +242,7 @@ function getFilteredItems() {
   const hFilter = document.getElementById('handlingFilter').value;
   const q = document.getElementById('itemSearch').value.toLowerCase().trim();
   const onlyMap = document.getElementById('onlyMapDrops').checked;
+  const onlyRare = document.getElementById('onlyRare')?.checked;
 
   let dropSet = new Set();
   if (onlyMap && settings.selectedMaps.length) {
@@ -265,6 +270,7 @@ function getFilteredItems() {
       else if (hFilter !== 'priority' && h.action !== hFilter) return false;
     }
     if (onlyMap && dropSet.size && !dropSet.has(it.name) && !dropSet.has(it.id)) return false;
+    if (onlyRare && !(it.tags || []).includes('稀有')) return false;
     return true;
   });
 }
