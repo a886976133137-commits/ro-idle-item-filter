@@ -20,13 +20,19 @@ p { font-size: 15px; color: #555; margin: 0 0 12px; }
   border-radius: 8px; font-size: 16px;
 }
 .region {
-  margin: 12px 0 6px; font-weight: 700; color: #1d1d1f;
-  padding: 8px 6px; background: #e8e8ed; border-radius: 6px;
-  font-size: 16px;
+  margin: 10px 0 4px; font-weight: 700; color: #1d1d1f;
+  padding: 10px 8px; background: #e8e8ed; border-radius: 6px;
+  font-size: 16px; cursor: pointer; user-select: none;
+  display: flex; justify-content: space-between; align-items: center;
 }
+.region::after { content: "▼"; font-size: 12px; transition: transform 0.2s; }
+.region.collapsed::after { transform: rotate(-90deg); }
+.region-maps { }
+.region.collapsed + .region-maps { display: none; }
 .map-item { margin: 6px 0 6px 16px; }
 .map-item label { display: flex; align-items: center; gap: 8px; }
 .map-item input { width: 18px; height: 18px; }
+.map-item.hidden { display: none; }
 .filters { margin: 16px 0; }
 button {
   padding: 10px 16px; margin: 4px; background: #007aff; color: white;
@@ -47,7 +53,10 @@ th { background: #f2f2f7; font-weight: 600; }
 }
 .category.active { background: #007aff; color: white; border-color: #007aff; }
 .handling { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; align-items: center; }
-#search { margin: 10px 0; padding: 12px; width: 100%; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+#mapSearch, #search {
+  margin: 8px 0; padding: 12px; width: 100%; font-size: 16px;
+  border: 1px solid #ccc; border-radius: 8px;
+}
 @media (max-width: 600px) {
   body { font-size: 17px; padding: 10px; }
   .map-list { max-height: 50vh; }
@@ -60,6 +69,7 @@ th { background: #f2f2f7; font-weight: 600; }
 
 <div>
 <h2>選擇地圖</h2>
+<input type="text" id="mapSearch" placeholder="搜尋地圖名稱...">
 <div>
 <button onclick="selectAll()" class="secondary">全選</button>
 <button onclick="clearSelection()">清除選擇</button>
@@ -150,15 +160,21 @@ function init() {
     const header = document.createElement('div');
     header.className = 'region';
     header.textContent = region.name + ' (' + region.maps.length + ')';
+    header.onclick = () => header.classList.toggle('collapsed');
     list.appendChild(header);
+
+    const mapsDiv = document.createElement('div');
+    mapsDiv.className = 'region-maps';
     region.maps.forEach(mapName => {
       const div = document.createElement('div');
       div.className = 'map-item';
       const id = mapName.replace(/\s+/g, '_').replace(/[()（）]/g, '');
       div.innerHTML = `<label><input type="checkbox" value="${id}" data-name="${mapName}"> ${mapName}</label>`;
-      list.appendChild(div);
+      mapsDiv.appendChild(div);
     });
+    list.appendChild(mapsDiv);
   });
+
   document.querySelectorAll('.category').forEach(el => {
     el.addEventListener('click', () => {
       document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
@@ -167,10 +183,32 @@ function init() {
     });
   });
   document.getElementById('search').addEventListener('input', renderTable);
+  document.getElementById('mapSearch').addEventListener('input', filterMaps);
+}
+
+function filterMaps() {
+  const q = document.getElementById('mapSearch').value.toLowerCase().trim();
+  document.querySelectorAll('.map-item').forEach(item => {
+    const name = item.textContent.toLowerCase();
+    item.classList.toggle('hidden', q && !name.includes(q));
+  });
+  // 自動展開有結果的區域
+  if (q) {
+    document.querySelectorAll('.region').forEach(header => {
+      const maps = header.nextElementSibling;
+      if (maps && maps.querySelector('.map-item:not(.hidden)')) {
+        header.classList.remove('collapsed');
+      }
+    });
+  }
 }
 
 function selectAll() {
-  document.querySelectorAll('#mapList input[type="checkbox"]').forEach(cb => cb.checked = true);
+  document.querySelectorAll('#mapList input[type="checkbox"]').forEach(cb => {
+    if (!cb.closest('.map-item').classList.contains('hidden')) {
+      cb.checked = true;
+    }
+  });
 }
 
 function loadSelectedMaps() {
